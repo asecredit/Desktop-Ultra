@@ -42,4 +42,29 @@ object Constants {
         "Settings" to "/wp-admin/options-general.php",
         "Site Health" to "/wp-admin/site-health.php"
     )
+
+    /**
+     * Injected into every page so that console.log/info/warn/error and uncaught
+     * errors are piped to the in-app Developer Console (via the AndroidConsole bridge).
+     */
+    const val CONSOLE_INJECT = """(function(){
+  if (window.__duConsole) return;
+  window.__duConsole = true;
+  function send(args){
+    try {
+      var parts = [];
+      for (var i=0;i<args.length;i++){
+        var a = args[i];
+        try { parts.push(typeof a === 'object' && a !== null ? JSON.stringify(a) : String(a)); }
+        catch(e){ parts.push(String(a)); }
+      }
+      AndroidConsole.log(parts.join(' '));
+    } catch(e){}
+  }
+  ['log','info','warn','error','debug'].forEach(function(level){
+    var orig = console[level];
+    console[level] = function(){ send(arguments); if(orig) try{orig.apply(console, arguments);}catch(e){} };
+  });
+  window.onerror = function(msg, src, line){ AndroidConsole.log('Uncaught: ' + msg + ' (' + src + ':' + line + ')'); return false; };
+})();"""
 }

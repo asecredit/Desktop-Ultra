@@ -44,6 +44,9 @@ Building / managing WordPress from a phone hits real, documented problems:
 - **Downloads** via the system `DownloadManager` (plugins, exports, media).
 - **App Lock** with biometric + PIN fallback.
 - **Share** the current URL.
+- **Developer Console** — captures `console.log`/errors from any page and runs JavaScript on the fly (great for debugging themes/blocks from the phone).
+- **Local WP auto-detect** — finds a dev server on the emulator loopback (`10.0.2.2`) / `localhost` and opens its `wp-admin`.
+- **WordPress REST API client** — manage Posts & Pages: list, create a draft, and delete, authenticated with an Application Password.
 
 ---
 

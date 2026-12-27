@@ -49,6 +49,12 @@
             android:title="View Page Source" />
         <item android:id="@+id/nav_home" android:icon="@android:drawable/ic_menu_revert"
             android:title="Go Home" />
+        <item android:id="@+id/nav_dev_console" android:icon="@android:drawable/ic_menu_edit"
+            android:title="Developer Console" />
+        <item android:id="@+id/nav_local_dev" android:icon="@android:drawable/ic_menu_search"
+            android:title="Detect Local WP (10.0.2.2)" />
+        <item android:id="@+id/nav_rest" android:icon="@android:drawable/ic_menu_upload"
+            android:title="WordPress REST API" />
     </group>
 
     <group android:id="@+id/group_settings" android:checkableBehavior="none">

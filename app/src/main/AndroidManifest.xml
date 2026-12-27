@@ -41,6 +41,10 @@
             android:name=".SourceActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".RestActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

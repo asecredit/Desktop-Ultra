@@ -22,6 +22,8 @@ import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import java.net.HttpURLConnection
+import java.net.URL
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -155,6 +157,9 @@ class MainActivity : AppCompatActivity() {
             R.id.nav_clear_data -> confirmClearData()
             R.id.nav_view_source -> viewSource()
             R.id.nav_home -> activeWebView()?.loadUrl(Prefs.homeUrl)
+            R.id.nav_dev_console -> devConsole()
+            R.id.nav_local_dev -> detectLocalWp()
+            R.id.nav_rest -> startActivity(android.content.Intent(this, RestActivity::class.java))
 
             R.id.nav_lock -> lockFlow()
             R.id.nav_set_home -> {
@@ -222,6 +227,7 @@ class MainActivity : AppCompatActivity() {
         wv.webViewClient = DUClient()
         wv.webChromeClient = DUChrome()
         wv.setDownloadListener(downloadListener)
+        wv.addJavascriptInterface(ConsoleBridge, "AndroidConsole")
         wv.layoutParams = android.widget.FrameLayout.LayoutParams(
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT
@@ -429,6 +435,7 @@ class MainActivity : AppCompatActivity() {
 
         override fun onPageFinished(view: WebView?, url: String?) {
             super.onPageFinished(view, url)
+            view?.evaluateJavascript(Constants.CONSOLE_INJECT, null)
             binding.progressBar.visibility = View.GONE
             val tab = tabs.find { it.webView == view }
             tab?.title = view?.title ?: ""
@@ -573,5 +580,73 @@ Long-press a tab chip to close it. Tap the screen to show/hide the controls.
 
     private fun toast(text: String) {
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // Developer Console (captures console.* + runs JS)
+    // -----------------------------------------------------------------------------------------
+    private fun devConsole() {
+        val view = layoutInflater.inflate(R.layout.dialog_dev_console, null)
+        val logView = view.findViewById<TextView>(R.id.dev_logs)
+        val input = view.findViewById<EditText>(R.id.dev_input)
+        val refresh = { logView.text = ConsoleBridge.logs.joinToString("\n") }
+        refresh()
+
+        val ticker = object : Runnable {
+            override fun run() {
+                refresh()
+                handler.postDelayed(this, 1000)
+            }
+        }
+        handler.postDelayed(ticker, 1000)
+
+        AlertDialog.Builder(this)
+            .setTitle("Developer Console")
+            .setView(view)
+            .setPositiveButton("Run JS") { _, _ ->
+                val code = input.text.toString().trim()
+                if (code.isNotEmpty()) {
+                    activeWebView()?.evaluateJavascript(code) { r ->
+                        ConsoleBridge.log("→ " + (r ?: "null"))
+                    }
+                }
+            }
+            .setNeutralButton("Clear") { _, _ -> ConsoleBridge.clear(); refresh() }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> handler.removeCallbacks(ticker) }
+            .show()
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // Local WP server auto-detect (emulator loopback 10.0.2.2 / localhost)
+    // -----------------------------------------------------------------------------------------
+    private fun detectLocalWp() {
+        val candidates = listOf("http://10.0.2.2", "http://localhost", "http://127.0.0.1")
+        Thread {
+            var found: String? = null
+            for (c in candidates) {
+                try {
+                    val conn = URL("$c/wp-json/").openConnection() as HttpURLConnection
+                    conn.requestMethod = "HEAD"
+                    conn.connectTimeout = 800
+                    conn.readTimeout = 800
+                    val code = conn.responseCode
+                    conn.disconnect()
+                    if (code in 200..399) {
+                        found = c
+                        break
+                    }
+                } catch (_: Exception) {
+                }
+            }
+            val result = found
+            runOnUiThread {
+                if (result != null) {
+                    newTab("$result/wp-admin/")
+                } else {
+                    newTab("http://10.0.2.2/wp-admin/")
+                    toast("No local server auto-detected — opened 10.0.2.2 (emulator)")
+                }
+            }
+        }.start()
     }
 }
