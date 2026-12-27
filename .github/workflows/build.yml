@@ -102,7 +102,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ -f build.log ]; then
-            tail -c 40000 build.log > /tmp/err.txt
+            {
+              echo "=== errors ==="
+              grep -nE "^e: |error:|FAILURE: Build failed|What went wrong|Caused by:|AAPT" build.log | head -150 || true
+              echo
+              echo "=== log tail ==="
+              tail -c 25000 build.log
+            } > /tmp/err.txt
           else
             echo "Build failed before any log was produced." > /tmp/err.txt
           fi

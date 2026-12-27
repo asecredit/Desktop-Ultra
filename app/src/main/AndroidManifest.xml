@@ -2,17 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- ------------------------------------------------------------------ -->
-    <!-- Network (browsing, REST API, local dev servers)                     -->
-    <!-- ------------------------------------------------------------------ -->
+    <!-- Network: browsing, REST API, local dev servers -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
 
-    <!-- ------------------------------------------------------------------ -->
-    <!-- Media uploads: camera, microphone, gallery / files                  -->
-    <!-- ------------------------------------------------------------------ -->
+    <!-- Media uploads: camera, microphone, gallery / files -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
@@ -33,15 +29,11 @@
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
 
-    <!-- ------------------------------------------------------------------ -->
-    <!-- Downloads (plugins, exports, media) + notifications                 -->
-    <!-- ------------------------------------------------------------------ -->
+    <!-- Downloads (plugins, exports, media) + notifications -->
     <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- ------------------------------------------------------------------ -->
-    <!-- App lock + misc                                                     -->
-    <!-- ------------------------------------------------------------------ -->
+    <!-- App lock + misc -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
     <uses-permission android:name="android.permission.VIBRATE" />
