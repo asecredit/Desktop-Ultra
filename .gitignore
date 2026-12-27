@@ -1,0 +1,30 @@
+# Built application files
+*.apk
+*.aar
+*.jar
+*.class
+*.dex
+
+# Generated files
+bin/
+gen/
+out/
+release/
+
+# Gradle files
+.gradle/
+build/
+app/build/
+local.properties
+gradle.properties.local
+
+# Android Studio / IDE
+*.iml
+.idea/
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Log/OS files
+*.log

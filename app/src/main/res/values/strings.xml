@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name">Desktop Ultra</string>
+
+    <string name="nav_header_title">Desktop Ultra</string>
+    <string name="nav_header_subtitle">WordPress development browser</string>
+
+    <string name="section_wordpress">WordPress</string>
+    <string name="section_tools">Tools</string>
+    <string name="section_settings">Settings</string>
+    <string name="section_bookmarks">Bookmarks</string>
+
+    <string name="lock_title">Desktop Ultra is locked</string>
+    <string name="lock_subtitle">Unlock to continue</string>
+    <string name="unlock">Unlock</string>
+    <string name="use_pin">Use PIN</string>
+    <string name="enter_pin">Enter PIN</string>
+    <string name="wrong_pin">Wrong PIN</string>
+    <string name="set_pin">Set a 4–12 digit PIN to lock the app</string>
+    <string name="pin_changed">PIN updated</string>
+
+    <string name="cache_cleared">Cache cleared</string>
+    <string name="bookmark_added">Bookmark added</string>
+    <string name="bookmark_removed">Bookmark removed</string>
+    <string name="desktop_on">Desktop mode ON — full wp-admin</string>
+    <string name="desktop_off">Mobile mode ON — responsive preview</string>
+    <string name="lock_enabled">App lock enabled</string>
+    <string name="lock_disabled">App lock disabled</string>
+    <string name="set_home">Home page set to current tab</string>
+    <string name="no_active_tab">No active tab</string>
+    <string name="confirm_clear_data">This clears cache, cookies and local storage for ALL sites (you will be logged out). Use it only when a site is stuck in mobile mode. Continue?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+
+    <string name="about_title">About Desktop Ultra</string>
+    <string name="open_drawer">Open menu</string>
+    <string name="menu">Menu</string>
+    <string name="url_hint">Search or type site address</string>
+</resources>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <group android:checkableBehavior="none">
+        <item android:enabled="false"
+            android:title="@string/section_wordpress" />
+        <item android:id="@+id/nav_dashboard" android:icon="@drawable/ic_desktop"
+            android:title="Dashboard" />
+        <item android:id="@+id/nav_login" android:icon="@drawable/ic_desktop"
+            android:title="Login (wp-login.php)" />
+        <item android:id="@+id/nav_plugins" android:icon="@drawable/ic_desktop"
+            android:title="Plugins" />
+        <item android:id="@+id/nav_themes" android:icon="@drawable/ic_desktop"
+            android:title="Themes" />
+        <item android:id="@+id/nav_theme_editor" android:icon="@drawable/ic_desktop"
+            android:title="Theme Editor" />
+        <item android:id="@+id/nav_plugin_editor" android:icon="@drawable/ic_desktop"
+            android:title="Plugin Editor" />
+        <item android:id="@+id/nav_media" android:icon="@drawable/ic_desktop"
+            android:title="Media Library" />
+        <item android:id="@+id/nav_pages" android:icon="@drawable/ic_desktop"
+            android:title="Pages" />
+        <item android:id="@+id/nav_posts" android:icon="@drawable/ic_desktop"
+            android:title="Posts" />
+        <item android:id="@+id/nav_comments" android:icon="@drawable/ic_desktop"
+            android:title="Comments" />
+        <item android:id="@+id/nav_customizer" android:icon="@drawable/ic_desktop"
+            android:title="Customizer" />
+        <item android:id="@+id/nav_users" android:icon="@drawable/ic_desktop"
+            android:title="Users" />
+        <item android:id="@+id/nav_options" android:icon="@drawable/ic_desktop"
+            android:title="Settings" />
+        <item android:id="@+id/nav_site_health" android:icon="@drawable/ic_desktop"
+            android:title="Site Health" />
+    </group>
+
+    <group android:id="@+id/group_tools" android:checkableBehavior="none">
+        <item android:enabled="false" android:title="@string/section_tools" />
+        <item android:id="@+id/nav_new_tab" android:icon="@android:drawable/ic_menu_add"
+            android:title="New Tab" />
+        <item android:id="@+id/nav_toggle_desktop" android:icon="@android:drawable/ic_menu_view"
+            android:title="Toggle Desktop / Mobile" />
+        <item android:id="@+id/nav_clear_cache" android:icon="@android:drawable/ic_menu_rotate"
+            android:title="Clear Cache (keep login)" />
+        <item android:id="@+id/nav_clear_data" android:icon="@android:drawable/ic_menu_delete"
+            android:title="Reset Site (fix stuck mobile)" />
+        <item android:id="@+id/nav_view_source" android:icon="@android:drawable/ic_menu_edit"
+            android:title="View Page Source" />
+        <item android:id="@+id/nav_home" android:icon="@android:drawable/ic_menu_revert"
+            android:title="Go Home" />
+    </group>
+
+    <group android:id="@+id/group_settings" android:checkableBehavior="none">
+        <item android:enabled="false" android:title="@string/section_settings" />
+        <item android:id="@+id/nav_lock" android:icon="@android:drawable/ic_secure"
+            android:title="App Lock (PIN / Biometric)" />
+        <item android:id="@+id/nav_set_home" android:icon="@android:drawable/ic_menu_set_as"
+            android:title="Set Current Tab as Home" />
+        <item android:id="@+id/nav_about" android:icon="@android:drawable/ic_menu_help"
+            android:title="About / Help" />
+    </group>
+
+    <!-- Bookmarks are injected here at runtime -->
+    <group android:id="@+id/group_bookmarks" android:checkableBehavior="none" />
+
+</menu>
