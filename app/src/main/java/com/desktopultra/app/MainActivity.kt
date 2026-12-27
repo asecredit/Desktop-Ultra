@@ -248,7 +248,7 @@ class MainActivity : AppCompatActivity() {
         var id = BOOKMARK_BASE
         for (b in bookmarks) {
             menu.add(R.id.group_bookmarks, id, Menu.CATEGORY_SECONDARY, b.title).apply {
-                setIcon(android.R.drawable.ic_menu_star)
+                setIcon(android.R.drawable.btn_star)
             }
             bookmarkUrls[id] = b.url
             id++
@@ -362,7 +362,7 @@ class MainActivity : AppCompatActivity() {
                     clearFormData()
                     clearHistory()
                 }
-                CookieManager.getInstance().removeAll()
+                CookieManager.getInstance().removeAllCookies(null)
                 CookieManager.getInstance().flush()
                 activeWebView()?.reload()
                 toast(getString(R.string.cache_cleared))

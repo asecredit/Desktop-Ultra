@@ -7,6 +7,7 @@ import android.text.InputType
 import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import com.desktopultra.app.databinding.ActivityLockBinding
@@ -67,7 +68,7 @@ class LockActivity : AppCompatActivity() {
             .setTitle(getString(R.string.lock_title))
             .setSubtitle(getString(R.string.lock_subtitle))
             .setNegativeButtonText(getString(R.string.use_pin))
-            .setAllowedAuthenticators(BiometricPrompt.AuthenticatorTypes.BIOMETRIC_STRONG)
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             .build()
 
         prompt.authenticate(info)
