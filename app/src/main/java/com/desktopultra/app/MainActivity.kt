@@ -178,9 +178,20 @@ class MainActivity : AppCompatActivity() {
         setUiVisible(true)
         applyChromePadding()
 
+        // "All permissions granted": fire the real system dialogs on the first
+        // launch instead of a text dialog the user can dismiss.
         if (!Prefs.permissionsAsked) {
             Prefs.permissionsAsked = true
-            permissionsDialog()
+            try {
+                PermissionHelper.requestAll(this)
+            } catch (t: Throwable) {
+                permissionsDialog()
+            }
+        } else if (PermissionHelper.missing(this).isNotEmpty()) {
+            try {
+                PermissionHelper.requestAll(this)
+            } catch (t: Throwable) {
+            }
         }
     }
 
@@ -547,7 +558,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateBookmarkStar() {
         val marked = BookmarkStore.exists(currentUrl(activeTab()))
         binding.btnBookmark.setImageResource(
-            if (marked) android.R.drawable.btn_star_big_on else android.R.drawable.btn_star_big_off
+            if (marked) R.drawable.ic_star_fill else R.drawable.ic_star_line
         )
     }
 
@@ -655,7 +666,7 @@ class MainActivity : AppCompatActivity() {
             null
         )
         if (tab.id == activeId) {
-            setAddressText(Constants.NEW_TAB_URL)
+            setAddressText("")
             updateTabStrip()
         }
     }
@@ -755,18 +766,19 @@ class MainActivity : AppCompatActivity() {
             val chip = android.widget.TextView(this)
             val title = tab.title.ifBlank { "New tab" }
             chip.text = (if (tab.incognito) "\u26A1 " else "") + title.take(22)
-            chip.textSize = 12f
+            chip.textSize = 11.5f
             chip.maxLines = 1
             chip.ellipsize = android.text.TextUtils.TruncateAt.END
             chip.gravity = Gravity.CENTER
-            chip.setPadding(px(14), px(8), px(14), px(8))
+            chip.setPadding(px(12), px(5), px(12), px(5))
+            chip.includeFontPadding = false
             val active = tab.id == activeId
             chip.setTextColor(if (active) 0xFFFFFFFF.toInt() else 0xFFEAF0FF.toInt())
-            chip.background = chipBackground(active, d)
+            chip.background = ripple(chipBackground(active, d))
             chip.layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = px(6) }
+            ).apply { marginEnd = px(5) }
             chip.setOnClickListener {
                 switchTab(tab.id)
                 setUiVisible(true)
@@ -780,11 +792,12 @@ class MainActivity : AppCompatActivity() {
 
         val add = android.widget.TextView(this)
         add.text = "\uFF0B"
-        add.textSize = 16f
+        add.textSize = 15f
         add.gravity = Gravity.CENTER
-        add.setPadding(px(16), px(4), px(16), px(6))
+        add.includeFontPadding = false
+        add.setPadding(px(13), px(3), px(13), px(4))
         add.setTextColor(0xFFFFFFFF.toInt())
-        add.background = chipBackground(true, d)
+        add.background = ripple(chipBackground(true, d))
         add.setOnClickListener {
             newTab()
             setUiVisible(true)
@@ -795,6 +808,14 @@ class MainActivity : AppCompatActivity() {
             binding.tabStrip.fullScroll(View.FOCUS_RIGHT)
         }
     }
+
+    /** Round press feedback on top of any chip background. */
+    private fun ripple(base: android.graphics.drawable.Drawable): android.graphics.drawable.Drawable =
+        android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x40FFFFFF),
+            base,
+            null
+        )
 
     private fun chipBackground(active: Boolean, d: Float): android.graphics.drawable.GradientDrawable {
         val drawable = android.graphics.drawable.GradientDrawable()
@@ -815,7 +836,8 @@ class MainActivity : AppCompatActivity() {
     /** The URL shown in the omnibox: internal pages get a readable label. */
     private fun displayUrl(tab: Tab): String {
         val current = tab.webView.url
-        if (Constants.isInternal(tab.url)) return Constants.NEW_TAB_URL
+        // Internal pages show an empty pill with the hint, never "desktopultra://…".
+        if (Constants.isInternal(tab.url)) return ""
         if (current.isNullOrBlank() || current.startsWith("about:") || current.startsWith("data:")) {
             return Constants.NEW_TAB_URL
         }
@@ -1205,7 +1227,7 @@ class MainActivity : AppCompatActivity() {
         if (!this::binding.isInitialized) return
         binding.topBar.post {
             if (!this::binding.isInitialized) return@post
-            val gap = (10 * resources.displayMetrics.density).toInt()
+            val gap = (8 * resources.displayMetrics.density).toInt()
             binding.webviewContainer.setPadding(
                 0,
                 binding.topBar.height,
@@ -1516,6 +1538,11 @@ class MainActivity : AppCompatActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == PermissionHelper.REQ_ALL) {
+            if (PermissionHelper.missing(this).isNotEmpty() && !isFinishing) {
+                permissionsDialog()
+            }
+        }
         if (requestCode == REQ_PERM_DOWNLOAD &&
             grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
         ) {

@@ -79,7 +79,7 @@
                         android:layout_height="112dp"
                         android:layout_gravity="center"
                         android:contentDescription="@string/app_name"
-                        android:src="@drawable/logo_mark" />
+                        android:src="@drawable/logo_round" />
                 </FrameLayout>
 
                 <TextView
@@ -89,6 +89,7 @@
                     android:layout_marginTop="14dp"
                     android:ellipsize="end"
                     android:maxLines="1"
+                    android:maxWidth="280dp"
                     android:text="@string/loading_page"
                     android:textColor="@color/on_surface"
                     android:textSize="13sp" />
@@ -98,7 +99,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_glass_pill"
                     android:letterSpacing="0.12"
+                    android:paddingStart="12dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="3dp"
                     android:text="0%"
                     android:textColor="@color/accent"
                     android:textSize="11sp" />
@@ -142,6 +148,7 @@
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_glass_pill"
+                    android:foreground="@drawable/ripple_pill"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="14dp"
@@ -183,7 +190,7 @@
                     android:layout_height="36dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/nav_bookmarks"
-                    android:src="@android:drawable/btn_star_big_off"
+                    android:src="@drawable/ic_star_line"
                     app:tint="@color/on_surface" />
             </LinearLayout>
 
@@ -219,7 +226,7 @@
                     android:layout_height="34dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/nav_reload"
-                    android:src="@android:drawable/ic_menu_rotate"
+                    android:src="@drawable/ic_refresh"
                     app:tint="@color/on_surface" />
 
                 <ImageButton
@@ -228,7 +235,7 @@
                     android:layout_height="34dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/tabs"
-                    android:src="@android:drawable/ic_menu_sort_by_size"
+                    android:src="@drawable/ic_tabs"
                     app:tint="@color/on_surface" />
 
                 <ProgressBar
@@ -322,9 +329,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
-            android:layout_marginBottom="10dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
             android:background="@drawable/bg_glass_card"
             android:elevation="12dp"
             android:scrollbars="none">
@@ -335,7 +342,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="6dp" />
+                android:padding="4dp" />
         </HorizontalScrollView>
     </FrameLayout>
 

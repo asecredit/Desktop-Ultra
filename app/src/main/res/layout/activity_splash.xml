@@ -36,7 +36,7 @@
                 android:layout_height="150dp"
                 android:layout_gravity="center"
                 android:contentDescription="@string/app_name"
-                android:src="@drawable/logo_mark" />
+                android:src="@drawable/logo_round" />
         </FrameLayout>
 
         <TextView

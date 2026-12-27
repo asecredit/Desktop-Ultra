@@ -2,7 +2,7 @@
     <string name="app_name">Desktop Ultra</string>
 
     <string name="nav_header_title">Desktop Ultra</string>
-    <string name="nav_header_subtitle">PRO MASTERMIND · 2027</string>
+    <string name="nav_header_subtitle">NO. 6 · PRO MASTERMIND</string>
 
     <string name="section_wordpress">WordPress</string>
     <string name="section_tools">Tools</string>
@@ -76,12 +76,12 @@
     <string name="developer">SiDi Digital</string>
     <!-- Splash / omnibox / catalogs (2.2) -->
     <string name="app_name_upper">DESKTOP ULTRA</string>
-    <string name="splash_footer">SiDi Digital · Dhaka</string>
+    <string name="splash_footer">NO. 6 · SiDi Digital · Dhaka</string>
     <string name="ai_tools_title">AI tools</string>
     <string name="omnibox_hint">Type a URL or search</string>
     <string name="omnibox_go">Go</string>
     <string name="omnibox_hint_footer">Tap a suggestion, or press Go — internal pages start with desktopultra://</string>
     <string name="tabs">Tabs</string>
     <string name="loading_page">Loading page…</string>
-    <string name="version_label">v3.0 · Pro Mastermind</string>
+    <string name="version_label">v3.1 · No. 6 · 2027</string>
 </resources>

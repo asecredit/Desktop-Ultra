@@ -32,7 +32,7 @@ object NewTabPage {
         sb.append("</style></head><body>")
 
         // --- animated logo ---
-        sb.append("<div class=\"kicker\">PRO MASTERMIND &middot; 2027</div>")
+        sb.append("<div class=\"kicker\">NO. 6 &middot; PRO MASTERMIND</div>")
         sb.append("<div class=\"mark\"><div class=\"halo\"></div>")
         if (logoDataUri.isNotEmpty()) {
             sb.append("<img class=\"markimg\" src=\"").append(logoDataUri).append("\" alt=\"\">")
@@ -146,7 +146,7 @@ object NewTabPage {
     private const val CSS = """
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;padding:26px 18px 40px;background:radial-gradient(120% 60% at 50% 0%,#141c2b 0%,#0d1117 55%);
+body{margin:0;padding:26px 18px 92px;background:radial-gradient(120% 60% at 50% 0%,#141c2b 0%,#0d1117 55%);
  color:#e6edf3;font-family:-apple-system,Roboto,'Segoe UI',sans-serif}
 
 /* --- animated logo --- */
@@ -174,7 +174,7 @@ body{margin:0;padding:26px 18px 40px;background:radial-gradient(120% 60% at 50% 
 .logo span{background:linear-gradient(90deg,#4f8cff,#9b5cff);-webkit-background-clip:text;
  background-clip:text;color:transparent}
 
-.search{display:flex;max-width:640px;margin:0 auto;background:#161b22;border:1px solid #26303d;
+.search{display:flex;max-width:600px;margin:0 auto;background:#161b22;border:1px solid #26303d;
  border-radius:999px;padding:6px 8px 6px 18px;align-items:center;animation:fadein .7s .1s ease both}
 .search input{flex:1;background:transparent;border:0;outline:0;color:#e6edf3;font-size:15px;padding:10px 0}
 .search button{background:linear-gradient(140deg,#4f8cff,#9b5cff);border:0;color:#fff;width:38px;
@@ -190,15 +190,15 @@ body{margin:0;padding:26px 18px 40px;background:radial-gradient(120% 60% at 50% 
 .title{max-width:640px;margin:22px auto 10px;color:#8b949e;font-size:12px;letter-spacing:1.4px;
  text-transform:uppercase}
 .grid{justify-content:flex-start}
-.tile{width:96px;padding:12px 8px;border-radius:14px;background:#161b22;border:1px solid #26303d;
+.tile{width:88px;padding:10px 6px;border-radius:14px;background:#161b22;border:1px solid #26303d;
  text-align:center;cursor:pointer;animation:fadein .55s ease both}
 .tile:active{transform:scale(.96);background:#1f2733}
-.badge{width:38px;height:38px;line-height:38px;margin:0 auto 8px;border-radius:12px;
+.badge{width:34px;height:34px;line-height:34px;margin:0 auto 8px;border-radius:12px;
  background:linear-gradient(140deg,#4f8cff,#9b5cff);color:#fff;font-weight:700;font-size:17px}
 .tname{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thost{font-size:10px;color:#8b949e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.tab{width:96px;padding:12px 8px;border-radius:14px;background:#161b22;border:1px solid #26303d;
+.tab{width:88px;padding:10px 6px;border-radius:14px;background:#161b22;border:1px solid #26303d;
  text-align:center;cursor:pointer;animation:fadein .55s ease both}
 .tab.on{border-color:#4f8cff;box-shadow:0 0 0 1px #4f8cff,0 8px 22px rgba(79,140,255,.35)}
 .list{list-style:none;margin:0 auto;padding:0;max-width:640px;animation:fadein .7s .2s ease both}
