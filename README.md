@@ -11,13 +11,14 @@
 
 | কী | লিংক |
 |---|------|
-| **সরাসরি APK** | **[⬇ DesktopUltra-1.2.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-1.2.0.apk)** |
+| **সরাসরি APK (সবসময় নতুন)** | **[⬇ DesktopUltra-latest.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-latest.apk)** |
+| ভার্সন-পিন করা APK | [DesktopUltra-1.2.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-1.2.0.apk) |
 | সব রিলিজ (সবসময় নতুন বিল্ড) | https://github.com/asecredit/Desktop-Ultra/releases/latest |
 | সোর্স + বিল্ড লগ | https://github.com/asecredit/Desktop-Ultra |
 
 **ইনস্টল করার নিয়ম**
 
-1. উপরের লিংক থেকে `DesktopUltra-1.2.0.apk` ফোনে ডাউনলোড করুন।
+1. উপরের লিংক থেকে `DesktopUltra-latest.apk` ফোনে ডাউনলোড করুন।
 2. ফাইলটি ওপেন করুন → “Install unknown apps” / “Unknown sources” Allow করুন (ব্রাউজার বা ফাইল ম্যানেজারের জন্য)।
 3. Install → Open। প্রথমবার অ্যাপ খুললে **“Grant all”** চাপুন — ক্যামেরা, মাইক, ফটো/ফাইল আর
    নোটিফিকেশনের পারমিশন দিয়ে দিন। (পরে drawer → **Permissions** থেকেও দেওয়া যাবে।)

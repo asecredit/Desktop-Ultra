@@ -89,10 +89,35 @@ jobs:
         run: |
           mkdir -p dist
           VERSION=$(grep -m1 'versionName' app/build.gradle | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Version: $VERSION"
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/DesktopUltra-${VERSION}-debug.apk" || true
-          cp app/build/outputs/apk/release/app-release.apk "dist/DesktopUltra-${VERSION}.apk" || true
+          cp app/build/outputs/apk/release/app-release.apk "dist/DesktopUltra-${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/DesktopUltra-latest.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/DesktopUltra-${VERSION}-debug.apk"
           ls -l dist
+
+      - name: Verify APKs
+        if: success()
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)
+          AAPT="$BT/aapt2"
+          [ -x "$AAPT" ] || AAPT="$BT/aapt"
+          {
+            echo "Desktop Ultra ${VERSION} — build verification"
+            echo "commit: ${GITHUB_SHA}"
+            echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+          } > verify.txt
+          for f in dist/*.apk; do
+            {
+              echo "== $(basename "$f") ($(du -h "$f" | cut -f1)) =="
+              unzip -t "$f" | tail -1
+              "$AAPT" dump badging "$f" 2>/dev/null | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^uses-permission:" | head -40
+              "$BT/apksigner" verify --print-certs "$f" 2>&1 | grep -E "Signer #1 certificate DN|Verified using" | head -5
+              echo
+            } >> verify.txt || true
+          done
+          cat verify.txt
 
       # Makes the compiler output readable from the Actions API even when the
       # runner log endpoint is unreachable.
@@ -131,6 +156,7 @@ jobs:
           path: |
             dist/*.apk
             build.log
+            verify.txt
             keystore/release.jks
           if-no-files-found: warn
           retention-days: 30
@@ -142,17 +168,40 @@ jobs:
         run: |
           set -e
           TAG="apk-latest"
-          VERSION=$(grep -m1 'versionName' app/build.gradle | sed -E 's/.*"([^"]+)".*/\1/')
-          NOTES="Desktop Ultra ${VERSION}
-          Built automatically from \`${GITHUB_SHA}\`.
+          {
+            echo "**Desktop Ultra ${VERSION}** — WordPress development browser for Android."
+            echo ""
+            echo "Built automatically from \`${GITHUB_SHA}\` · $(date -u +%Y-%m-%d)."
+            echo ""
+            echo "**Install (Bangla):** নিচের \`DesktopUltra-latest.apk\` ফোনে ডাউনলোড করুন → ফাইলটি ওপেন করুন →"
+            echo "“Install unknown apps” Allow করুন → Install → Open → প্রথম স্ক্রিনে **Grant all** চাপুন।"
+            echo ""
+            echo "| File | What it is |"
+            echo "|---|---|"
+            echo "| \`DesktopUltra-latest.apk\` | always the newest signed release build |"
+            echo "| \`DesktopUltra-${VERSION}.apk\` | same build, pinned to version ${VERSION} |"
+            echo "| \`DesktopUltra-${VERSION}-debug.apk\` | debug-signed fallback build |"
+            echo ""
+            echo "<details><summary>Build verification (package, permissions, signature)</summary>"
+            echo ""
+            echo '```'
+            cat verify.txt
+            echo '```'
+            echo ""
+            echo "</details>"
+          } > notes.md
 
-          **Install:** download \`DesktopUltra-${VERSION}.apk\` below, open it on the phone and allow “Install unknown apps” for your browser or file manager."
           if gh release view "$TAG" > /dev/null 2>&1; then
+            for old in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do
+              case "$old" in
+                *.apk) gh release delete-asset "$TAG" "$old" --yes > /dev/null 2>&1 || true ;;
+              esac
+            done
             gh release upload "$TAG" dist/*.apk --clobber
-            gh release edit "$TAG" --notes "$NOTES"
+            gh release edit "$TAG" --notes-file notes.md
           else
             gh release create "$TAG" dist/*.apk \
               --title "Desktop Ultra — latest APK" \
-              --notes "$NOTES" \
+              --notes-file notes.md \
               --latest
           fi
