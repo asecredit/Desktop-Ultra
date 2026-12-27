@@ -112,8 +112,9 @@ jobs:
             {
               echo "== $(basename "$f") ($(du -h "$f" | cut -f1)) =="
               unzip -t "$f" | tail -1
-              "$AAPT" dump badging "$f" 2>/dev/null | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^uses-permission:" | head -40
-              "$BT/apksigner" verify --print-certs "$f" 2>&1 | grep -E "Signer #1 certificate DN|Verified using" | head -5
+              "$AAPT" dump badging "$f" 2>/dev/null | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^application-label:|^launchable-activity:" | head -10
+              "$AAPT" dump badging "$f" 2>/dev/null | grep -cE "^uses-permission:" | sed "s/^/uses-permission count: /"
+              "$BT/apksigner" verify --print-certs "$f" 2>&1 | head -14
               echo
             } >> verify.txt || true
           done
