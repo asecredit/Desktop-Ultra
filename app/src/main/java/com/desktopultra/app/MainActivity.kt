@@ -1237,7 +1237,7 @@ class MainActivity : AppCompatActivity() {
         override fun onProgressChanged(view: WebView?, newProgress: Int) {
             if (view == activeWebView()) {
                 binding.progressBar.progress = newProgress
-                LoadingNotifier.progress(this, newProgress)
+                LoadingNotifier.progress(this@MainActivity, newProgress)
                 if (newProgress >= 100) {
                     binding.progressBar.visibility = View.GONE
                     setLoading(false)

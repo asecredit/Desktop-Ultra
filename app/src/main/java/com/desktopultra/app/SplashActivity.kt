@@ -10,6 +10,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -44,7 +45,7 @@ class SplashActivity : AppCompatActivity() {
         val halo = findViewById<View>(R.id.splash_halo)
         val ring = findViewById<View>(R.id.splash_ring)
         val logo = findViewById<View>(R.id.splash_logo)
-        val title = findViewById<View>(R.id.splash_title)
+        val title = findViewById<TextView>(R.id.splash_title)
         val subtitle = findViewById<View>(R.id.splash_subtitle)
         val progress = findViewById<View>(R.id.splash_progress)
 
