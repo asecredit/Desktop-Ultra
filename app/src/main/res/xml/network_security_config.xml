@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Allow cleartext for local WordPress development servers -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">localhost</domain>
-        <domain includeSubdomains="true">10.0.2.2</domain>
-        <domain includeSubdomains="true">192.168.0.0/16</domain>
-        <domain includeSubdomains="true">172.16.0.0/12</domain>
-        <domain includeSubdomains="true">127.0.0.1</domain>
-    </domain-config>
+    <!--
+      Desktop Ultra is a WordPress *development* browser: it must be able to reach
+      local dev servers (http://10.0.2.2, http://192.168.x.x) and hosts that still
+      serve http://. Cleartext is therefore allowed, and user-installed / self-signed
+      certificates are trusted so a local TLS dev server loads instead of showing a
+      blank SSL-error page. "Allow Insecure TLS" in the menu controls the WebView's
+      certificate-error handling.
+    -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
 </network-security-config>

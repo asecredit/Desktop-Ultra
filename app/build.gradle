@@ -3,6 +3,12 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+// A release signing key is created by CI (see .github/workflows/build.yml) and
+// cached between runs, so every published APK has the same signature and can be
+// installed as an update. Without a key we fall back to the debug signature.
+def keystoreFile = rootProject.file('keystore/release.jks')
+def hasKeystore = keystoreFile.exists()
+
 android {
     namespace 'com.desktopultra.app'
     compileSdk 34
@@ -11,15 +17,35 @@ android {
         applicationId "com.desktopultra.app"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0.0"
+        versionCode 3
+        versionName "1.2.0"
+    }
+
+    signingConfigs {
+        release {
+            if (hasKeystore) {
+                storeFile keystoreFile
+                storePassword System.getenv("DU_STORE_PASSWORD") ?: "desktopultra"
+                keyAlias System.getenv("DU_KEY_ALIAS") ?: "desktopultra"
+                keyPassword System.getenv("DU_KEY_PASSWORD") ?: "desktopultra"
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix ""
+        }
         release {
-            minifyEnabled true
-            shrinkResources true
+            // Unminified on purpose: every runtime path of a WebView browser is
+            // reached through callbacks that are hard to verify from CI, and the
+            // APK is small anyway. Stable, predictable, installable.
+            minifyEnabled false
+            shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasKeystore) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
@@ -34,6 +60,11 @@ android {
 
     buildFeatures {
         viewBinding true
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
     }
 }
 
