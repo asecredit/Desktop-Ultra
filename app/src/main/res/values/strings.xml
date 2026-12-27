@@ -47,6 +47,15 @@
     <string name="no_matches">No matches on this page</string>
     <string name="matches_found">%1$d match(es) found</string>
 
+    <string name="settings">Settings</string>
+    <string name="search">Search</string>
+    <string name="nothing_here">Nothing here yet</string>
+    <string name="clear_all">Clear all</string>
+    <string name="nav_back">Back</string>
+    <string name="nav_forward">Forward</string>
+    <string name="nav_reload">Reload</string>
+    <string name="nav_bookmarks">Bookmark this page</string>
+
     <!-- Permissions -->
     <string name="permissions_title">Permissions</string>
     <string name="permissions_body">Desktop Ultra works best with every permission granted: camera and microphone for media uploads, photos and files for the WordPress media library, and notifications for downloads.</string>

@@ -1,76 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <group android:checkableBehavior="none">
-        <item android:enabled="false"
-            android:title="@string/section_wordpress" />
-        <item android:id="@+id/nav_dashboard" android:icon="@drawable/ic_desktop"
-            android:title="Dashboard" />
-        <item android:id="@+id/nav_login" android:icon="@drawable/ic_desktop"
-            android:title="Login (wp-login.php)" />
-        <item android:id="@+id/nav_plugins" android:icon="@drawable/ic_desktop"
-            android:title="Plugins" />
-        <item android:id="@+id/nav_themes" android:icon="@drawable/ic_desktop"
-            android:title="Themes" />
-        <item android:id="@+id/nav_theme_editor" android:icon="@drawable/ic_desktop"
-            android:title="Theme Editor" />
-        <item android:id="@+id/nav_plugin_editor" android:icon="@drawable/ic_desktop"
-            android:title="Plugin Editor" />
-        <item android:id="@+id/nav_media" android:icon="@drawable/ic_desktop"
-            android:title="Media Library" />
-        <item android:id="@+id/nav_pages" android:icon="@drawable/ic_desktop"
-            android:title="Pages" />
-        <item android:id="@+id/nav_posts" android:icon="@drawable/ic_desktop"
-            android:title="Posts" />
-        <item android:id="@+id/nav_comments" android:icon="@drawable/ic_desktop"
-            android:title="Comments" />
-        <item android:id="@+id/nav_customizer" android:icon="@drawable/ic_desktop"
-            android:title="Customizer" />
-        <item android:id="@+id/nav_users" android:icon="@drawable/ic_desktop"
-            android:title="Users" />
-        <item android:id="@+id/nav_options" android:icon="@drawable/ic_desktop"
-            android:title="Settings" />
-        <item android:id="@+id/nav_site_health" android:icon="@drawable/ic_desktop"
-            android:title="Site Health" />
-    </group>
-
-    <group android:id="@+id/group_tools" android:checkableBehavior="none">
-        <item android:enabled="false" android:title="@string/section_tools" />
+    <!-- Browsing -->
+    <group android:id="@+id/group_browse" android:checkableBehavior="none">
         <item android:id="@+id/nav_new_tab" android:icon="@android:drawable/ic_menu_add"
-            android:title="New Tab" />
-        <item android:id="@+id/nav_toggle_desktop" android:icon="@android:drawable/ic_menu_view"
-            android:title="Toggle Desktop / Mobile" />
-        <item android:id="@+id/nav_clear_cache" android:icon="@android:drawable/ic_menu_rotate"
-            android:title="Clear Cache (keep login)" />
-        <item android:id="@+id/nav_clear_data" android:icon="@android:drawable/ic_menu_delete"
-            android:title="Reset Site (fix stuck mobile)" />
-        <item android:id="@+id/nav_view_source" android:icon="@android:drawable/ic_menu_edit"
-            android:title="View Page Source" />
-        <item android:id="@+id/nav_home" android:icon="@android:drawable/ic_menu_revert"
-            android:title="Go Home" />
-        <item android:id="@+id/nav_dev_console" android:icon="@android:drawable/ic_menu_edit"
-            android:title="Developer Console" />
-        <item android:id="@+id/nav_local_dev" android:icon="@android:drawable/ic_menu_search"
-            android:title="Detect Local WP (10.0.2.2)" />
-        <item android:id="@+id/nav_rest" android:icon="@android:drawable/ic_menu_upload"
-            android:title="WordPress REST API" />
-        <item android:id="@+id/nav_find" android:icon="@android:drawable/ic_menu_search"
-            android:title="Find in Page" />
-        <item android:id="@+id/nav_ssl" android:icon="@android:drawable/ic_menu_view"
-            android:title="Allow Insecure TLS (dev)" />
-        <item android:id="@+id/nav_keep" android:icon="@android:drawable/ic_menu_recent_history"
-            android:title="Keep Screen On" />
+            android:title="New tab" />
+        <item android:id="@+id/nav_new_incognito" android:icon="@android:drawable/ic_menu_view"
+            android:title="New incognito tab" />
+        <item android:id="@+id/nav_tabs" android:icon="@android:drawable/ic_menu_sort_by_size"
+            android:title="Tabs" />
+        <item android:id="@+id/nav_bookmarks" android:icon="@android:drawable/btn_star_big_on"
+            android:title="Bookmarks" />
+        <item android:id="@+id/nav_history" android:icon="@android:drawable/ic_menu_recent_history"
+            android:title="History" />
+        <item android:id="@+id/nav_downloads" android:icon="@android:drawable/stat_sys_download"
+            android:title="Downloads" />
     </group>
 
+    <!-- Page actions -->
+    <group android:id="@+id/group_page" android:checkableBehavior="none">
+        <item android:id="@+id/nav_find" android:icon="@android:drawable/ic_menu_search"
+            android:title="Find in page" />
+        <item android:id="@+id/nav_reader" android:icon="@android:drawable/ic_menu_agenda"
+            android:title="Reader mode" />
+        <item android:id="@+id/nav_save" android:icon="@android:drawable/ic_menu_save"
+            android:title="Save page" />
+        <item android:id="@+id/nav_print" android:icon="@android:drawable/ic_menu_upload"
+            android:title="Print / PDF" />
+        <item android:id="@+id/nav_share" android:icon="@android:drawable/ic_menu_share"
+            android:title="Share link" />
+        <item android:id="@+id/nav_copy" android:icon="@android:drawable/ic_menu_edit"
+            android:title="Copy link" />
+        <item android:id="@+id/nav_source" android:icon="@android:drawable/ic_menu_edit"
+            android:title="View page source" />
+        <item android:id="@+id/nav_console" android:icon="@android:drawable/ic_menu_manage"
+            android:title="Developer console" />
+    </group>
+
+    <!-- Tools -->
+    <group android:id="@+id/group_tools" android:checkableBehavior="none">
+        <item android:id="@+id/nav_toggle_desktop" android:icon="@drawable/ic_desktop"
+            android:title="Desktop / mobile mode" />
+        <item android:id="@+id/nav_user_agent" android:icon="@android:drawable/ic_menu_info_details"
+            android:title="User agent" />
+        <item android:id="@+id/nav_dark" android:icon="@android:drawable/ic_menu_day"
+            android:title="Force dark mode" />
+        <item android:id="@+id/nav_adblock" android:icon="@android:drawable/ic_menu_close_clear_cancel"
+            android:title="Ad / tracker blocker" />
+        <item android:id="@+id/nav_zoom" android:icon="@android:drawable/ic_menu_zoom"
+            android:title="Page zoom" />
+        <item android:id="@+id/nav_wp" android:icon="@android:drawable/ic_menu_compass"
+            android:title="WordPress shortcuts" />
+        <item android:id="@+id/nav_site_settings" android:icon="@android:drawable/ic_menu_preferences"
+            android:title="Site settings" />
+    </group>
+
+    <!-- Settings -->
     <group android:id="@+id/group_settings" android:checkableBehavior="none">
-        <item android:enabled="false" android:title="@string/section_settings" />
+        <item android:id="@+id/nav_settings" android:icon="@android:drawable/ic_menu_preferences"
+            android:title="Settings" />
         <item android:id="@+id/nav_permissions" android:icon="@android:drawable/ic_menu_info_details"
             android:title="@string/permissions_menu" />
         <item android:id="@+id/nav_lock" android:icon="@android:drawable/ic_secure"
-            android:title="App Lock (PIN / Biometric)" />
+            android:title="App lock (PIN / biometric)" />
         <item android:id="@+id/nav_set_home" android:icon="@android:drawable/ic_menu_set_as"
-            android:title="Set Current Tab as Home" />
+            android:title="Set current tab as home" />
         <item android:id="@+id/nav_about" android:icon="@android:drawable/ic_menu_help"
             android:title="About / Help" />
     </group>

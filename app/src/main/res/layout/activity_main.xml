@@ -11,13 +11,19 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- WebViews live here, one per tab -->
-        <FrameLayout
-            android:id="@+id/webview_container"
+        <!-- One WebView per tab lives inside this container -->
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipe_refresh"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent">
 
-        <!-- Top control bar (auto-hides) -->
+            <FrameLayout
+                android:id="@+id/webview_container"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <!-- Top control bar (auto-hides in immersive mode) -->
         <LinearLayout
             android:id="@+id/top_bar"
             android:layout_width="match_parent"
@@ -26,38 +32,41 @@
             android:background="@color/surface"
             android:elevation="8dp"
             android:orientation="vertical"
-            android:padding="4dp">
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp">
 
                 <ImageButton
                     android:id="@+id/btn_back"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Back"
+                    android:contentDescription="@string/nav_back"
                     android:src="@drawable/ic_back"
                     app:tint="@color/on_surface" />
 
                 <ImageButton
                     android:id="@+id/btn_forward"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Forward"
+                    android:contentDescription="@string/nav_forward"
                     android:src="@drawable/ic_forward"
                     app:tint="@color/on_surface" />
 
                 <ImageButton
                     android:id="@+id/btn_reload"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Reload"
+                    android:contentDescription="@string/nav_reload"
                     android:src="@android:drawable/ic_menu_rotate"
                     app:tint="@color/on_surface" />
 
@@ -65,7 +74,7 @@
                     android:id="@+id/url_edit"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="6dp"
+                    android:layout_marginHorizontal="4dp"
                     android:layout_weight="1"
                     android:background="@null"
                     android:hint="@string/url_hint"
@@ -78,26 +87,17 @@
 
                 <ImageButton
                     android:id="@+id/btn_bookmark"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Bookmark"
-                    android:src="@drawable/ic_bookmark"
-                    app:tint="@color/on_surface" />
-
-                <ImageButton
-                    android:id="@+id/btn_share"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Share"
-                    android:src="@android:drawable/ic_menu_share"
+                    android:contentDescription="@string/nav_bookmarks"
+                    android:src="@android:drawable/btn_star_big_off"
                     app:tint="@color/on_surface" />
 
                 <ImageButton
                     android:id="@+id/btn_menu"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/open_drawer"
                     android:src="@drawable/ic_menu"
@@ -109,11 +109,79 @@
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
                 android:layout_height="3dp"
-                android:layout_marginTop="2dp"
                 android:max="100"
                 android:progress="0"
                 android:progressTint="@color/accent"
                 android:visibility="gone" />
+
+            <!-- Omnibox suggestions -->
+            <ListView
+                android:id="@+id/suggestions"
+                android:layout_width="match_parent"
+                android:layout_height="260dp"
+                android:background="@color/surface"
+                android:divider="@color/primary_container"
+                android:dividerHeight="1dp"
+                android:visibility="gone" />
+
+            <!-- Find in page bar -->
+            <LinearLayout
+                android:id="@+id/find_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="2dp"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/find_input"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="@string/find_hint"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:textColor="@color/on_surface"
+                    android:textColorHint="@color/muted"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/find_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="6dp"
+                    android:textColor="@color/muted"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/find_prev"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="40dp"
+                    android:text="&#8249;"
+                    android:textColor="@color/on_surface" />
+
+                <Button
+                    android:id="@+id/find_next"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="40dp"
+                    android:text="&#8250;"
+                    android:textColor="@color/on_surface" />
+
+                <Button
+                    android:id="@+id/find_close"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="40dp"
+                    android:text="&#10005;"
+                    android:textColor="@color/on_surface" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Tab strip (auto-hides) -->
