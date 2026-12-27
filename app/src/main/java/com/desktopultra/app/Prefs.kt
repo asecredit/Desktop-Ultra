@@ -56,4 +56,6 @@ object Prefs {
     private const val KEY_PIN = "app_pin"
     private const val KEY_HOME = "home_url"
     private const val KEY_AUTOHIDE = "auto_hide_delay"
+    private const val KEY_INSECURE = "allow_insecure"
+    private const val KEY_KEEP = "keep_screen_on"
 }

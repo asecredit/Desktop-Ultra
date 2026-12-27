@@ -12,6 +12,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.View
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
 import android.webkit.ValueCallback
@@ -62,6 +63,10 @@ class MainActivity : AppCompatActivity() {
     private val bookmarkUrls = mutableMapOf<Int, String>()
     private val BOOKMARK_BASE = 10000
 
+    /** Pending callback for the file-chooser (media / image uploads). */
+    private var uploadCallback: ValueCallback<Array<Uri>>? = null
+    private val REQ_FILE = 9001
+
     private var pendingDownload: PendingDownload? = null
     private data class PendingDownload(
         val url: String, val ua: String, val cd: String, val mt: String
@@ -82,6 +87,7 @@ class MainActivity : AppCompatActivity() {
         setupTouchToToggle()
 
         if (tabs.isEmpty()) newTab(Prefs.homeUrl)
+        applyScreenOn()
         setUiVisible(true)
     }
 
@@ -160,6 +166,20 @@ class MainActivity : AppCompatActivity() {
             R.id.nav_dev_console -> devConsole()
             R.id.nav_local_dev -> detectLocalWp()
             R.id.nav_rest -> startActivity(android.content.Intent(this, RestActivity::class.java))
+            R.id.nav_find -> findInPage()
+            R.id.nav_ssl -> {
+                Prefs.allowInsecure = !Prefs.allowInsecure
+                activeWebView()?.reload()
+                toast(
+                    if (Prefs.allowInsecure) "Insecure TLS allowed (dev only)"
+                    else "Insecure TLS blocked"
+                )
+            }
+            R.id.nav_keep -> {
+                Prefs.keepScreenOn = !Prefs.keepScreenOn
+                applyScreenOn()
+                toast(if (Prefs.keepScreenOn) "Screen stays on" else "Screen timeout enabled")
+            }
 
             R.id.nav_lock -> lockFlow()
             R.id.nav_set_home -> {
@@ -451,6 +471,16 @@ class MainActivity : AppCompatActivity() {
             // Load everything inside our WebView (no external browser jumps).
             return false
         }
+
+        override fun onReceivedSslError(
+            view: WebView?,
+            handler: android.webkit.SslErrorHandler?,
+            error: android.net.http.SslError?
+        ) {
+            // Default WebView cancels on any SSL error. For local/dev servers with
+            // self-signed certs we let the user opt in to proceed (off by default).
+            if (Prefs.allowInsecure) handler?.proceed() else handler?.cancel()
+        }
     }
 
     private inner class DUChrome : WebChromeClient() {
@@ -476,6 +506,29 @@ class MainActivity : AppCompatActivity() {
 
         override fun onReceivedTitle(view: WebView?, title: String?) {
             tabs.find { it.webView == view }?.let { it.title = title ?: "" }
+        }
+
+        // Make <input type="file"> work: open the system picker and return the URI.
+        // Without this, WordPress media uploads / image inserts do nothing on Android.
+        override fun onShowFileChooser(
+            view: WebView?,
+            filePathCallback: ValueCallback<Array<Uri>>,
+            fileChooserParams: WebChromeClient.FileChooserParams?
+        ): Boolean {
+            uploadCallback?.onReceiveValue(null)
+            uploadCallback = filePathCallback
+            val intent = fileChooserParams?.createIntent()
+            if (intent == null) {
+                uploadCallback = null
+                return false
+            }
+            return try {
+                startActivityForResult(intent, REQ_FILE)
+                true
+            } catch (e: Exception) {
+                uploadCallback = null
+                false
+            }
         }
     }
 
@@ -580,6 +633,41 @@ Long-press a tab chip to close it. Tap the screen to show/hide the controls.
 
     private fun toast(text: String) {
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun applyScreenOn() {
+        if (Prefs.keepScreenOn) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    private fun findInPage() {
+        val input = EditText(this).apply { hint = "Search on page" }
+        AlertDialog.Builder(this)
+            .setTitle("Find in page")
+            .setView(input)
+            .setPositiveButton("Find") { _, _ ->
+                val q = input.text.toString()
+                if (q.isNotBlank()) activeWebView()?.showFindDialog(q, true)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        if (requestCode == REQ_FILE) {
+            val results = if (resultCode == RESULT_OK && data != null) {
+                val uri = data.data
+                if (uri != null) arrayOf(uri) else null
+            } else null
+            uploadCallback?.onReceiveValue(results)
+            uploadCallback = null
+        } else {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
     }
 
     // -----------------------------------------------------------------------------------------

@@ -55,6 +55,12 @@
             android:title="Detect Local WP (10.0.2.2)" />
         <item android:id="@+id/nav_rest" android:icon="@android:drawable/ic_menu_upload"
             android:title="WordPress REST API" />
+        <item android:id="@+id/nav_find" android:icon="@android:drawable/ic_menu_search"
+            android:title="Find in Page" />
+        <item android:id="@+id/nav_ssl" android:icon="@android:drawable/ic_menu_view"
+            android:title="Allow Insecure TLS (dev)" />
+        <item android:id="@+id/nav_keep" android:icon="@android:drawable/ic_menu_recent_history"
+            android:title="Keep Screen On" />
     </group>
 
     <group android:id="@+id/group_settings" android:checkableBehavior="none">

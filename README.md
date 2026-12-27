@@ -47,6 +47,10 @@ Building / managing WordPress from a phone hits real, documented problems:
 - **Developer Console** — captures `console.log`/errors from any page and runs JavaScript on the fly (great for debugging themes/blocks from the phone).
 - **Local WP auto-detect** — finds a dev server on the emulator loopback (`10.0.2.2`) / `localhost` and opens its `wp-admin`.
 - **WordPress REST API client** — manage Posts & Pages: list, create a draft, and delete, authenticated with an Application Password.
+- **Media / file uploads from the phone** — implements `onShowFileChooser`, so the WordPress media library, image inserts and any `<input type="file">` actually open the system picker (by default Android WebView silently drops file inputs).
+- **Local dev TLS** — optional "Allow Insecure TLS" toggle so self-signed / local dev servers (`10.0.2.2`, LAN IPs) load instead of a blank SSL-error page.
+- **Keep Screen On** — optional toggle so the screen doesn't lock while you read/debug code.
+- **Find in Page** — quick in-page search.
 
 ---
 
@@ -120,6 +124,14 @@ Combined with `useWideViewPort(true)` + `loadWithOverviewMode(true)`, the deskto
 dashboard fits the phone and all admin tools become available.
 
 ---
+
+## 🤖 Build & Download (GitHub Actions)
+
+This repo ships a GitHub Actions workflow (`.github/workflows/build.yml`) that builds a debug APK on every push to `main`.
+
+1. Open the repo **Actions** tab → **Build APK**.
+2. Click the latest run → **DesktopUltra-APK** artifact → download the zip.
+3. Extract `app-debug.apk` and install it on your phone (allow “Install from unknown sources”).
 
 ## 👤 Developer
 
