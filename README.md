@@ -1,142 +1,155 @@
 # 🖥️ Desktop Ultra
 
-![SiDi Digital](app/src/main/res/drawable/logo_brand.png)
+**Android-এর জন্য WordPress ডেভেলপমেন্ট ব্রাউজার** — ফোন থেকেই ফুল `wp-admin`, প্লাগিন/থিম এডিটর,
+মিডিয়া আপলোড আর REST API। তৈরি করেছে **[SiDi Digital](https://sidi.digital)**।
 
-**Developer:** [SiDi Digital](https://sidi.digital)
-
-**Desktop Ultra** is an Android browser built for **WordPress development from a phone**.
-It forces **desktop mode**, runs in **immersive full-screen** (no status / navigation bars),
-and puts every WordPress admin screen one tap away.
-
-> বাংলা সারাংশ: Desktop Ultra একটি Android অ্যাপ যা phone দিয়ে WordPress develop করার জন্য তৈরি।
-> এটি ফোর্স ডেস্কটপ মোড চালায়, ফুল স্ক্রিন ইমারসিভ মোডে notification bar + navigation bar লুকায়,
-> আর WordPress-এর সব admin screen (wp-admin, plugin/theme editor, media, customizer ইত্যাদি) এক টাচে ওপেন করে।
+[![Build APK](https://github.com/asecredit/Desktop-Ultra/actions/workflows/build.yml/badge.svg)](https://github.com/asecredit/Desktop-Ultra/actions/workflows/build.yml)
 
 ---
 
-## 🔎 Research: problems of WordPress development on Android (and how this app fixes them)
+## 📥 APK ডাউনলোড (Install)
 
-Building / managing WordPress from a phone hits real, documented problems:
+| কী | লিংক |
+|---|------|
+| **সরাসরি APK** | **[⬇ DesktopUltra-1.2.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-1.2.0.apk)** |
+| সব রিলিজ (সবসময় নতুন বিল্ড) | https://github.com/asecredit/Desktop-Ultra/releases/latest |
+| সোর্স + বিল্ড লগ | https://github.com/asecredit/Desktop-Ultra |
 
-| # | Problem on Android | Source | How Desktop Ultra solves it |
-|---|--------------------|--------|----------------------------|
-| 1 | `wp-admin` shows the **cramped mobile dashboard**; sub-menus overlap on small screens (WP Trac #32747). Cause: WordPress sniffs the User-Agent for `"Android"` / `"Mobile"` via `wp_is_mobile()`. | [WP Trac #32747](https://core.trac.wordpress.org/ticket/32747), [wp_is_mobile()](https://developer.wordpress.org/reference/functions/wp_is_mobile/) | **Forces a clean desktop Chrome UA** (no `Android`/`Mobile`) → full desktop `wp-admin`, `wp_is_mobile() == false`. |
-| 2 | The official WordPress app **can't run page builders** (Elementor/Divi), plugin/theme settings, **custom post types or custom fields**; it relies on XML-RPC which many hosts disable. | [Amber Hinds](https://amberhinds.com/2025/01/the-wordpress-android-app-is-a-failure/), [ThemesIonic](https://themesionic.com/wordpress-app) | Gives you the **real browser `wp-admin`** — every admin screen, builder and editor works. |
-| 3 | Sites **cache the mobile decision in a cookie**, so even after switching UA the site stays mobile. | [codegenes.net](https://www.codegenes.net/blog/setting-webview-to-view-desktop-site-and-not-mobile-site/) | **“Reset Site”** button clears cache + cookies + local storage to break the stuck-mobile state. |
-| 4 | No full-screen: the **status bar + navigation bar** waste screen space. | — | **Immersive mode** auto-hides system bars while browsing (tap to bring back). |
-| 5 | Hard to work across several admin screens at once. | [24x7 WP Support](https://www.24x7wpsupport.com/blog/can-you-edit-a-wordpress-site-from-your-phone-2026/) | **Tabs + Bookmarks** for many client sites / admin pages. |
-| 6 | No quick way to reach `/wp-admin`, plugin editor, media, customizer… | — | **WordPress shortcut drawer** — one tap to Dashboard, Login, Plugins, Themes, Editors, Media, Customizer, Site Health… |
-| 7 | No source / inspect to debug a broken theme or block. | — | **“View Page Source”** via `evaluateJavascript`. |
-| 8 | A lost phone = a logged-in site. | [Alston Godbolt](https://alstongodbolt.com/can-you-blog-from-your-phone/) | **App Lock** (biometric / PIN) gates the whole app. |
+**ইনস্টল করার নিয়ম**
 
----
+1. উপরের লিংক থেকে `DesktopUltra-1.2.0.apk` ফোনে ডাউনলোড করুন।
+2. ফাইলটি ওপেন করুন → “Install unknown apps” / “Unknown sources” Allow করুন (ব্রাউজার বা ফাইল ম্যানেজারের জন্য)।
+3. Install → Open। প্রথমবার অ্যাপ খুললে **“Grant all”** চাপুন — ক্যামেরা, মাইক, ফটো/ফাইল আর
+   নোটিফিকেশনের পারমিশন দিয়ে দিন। (পরে drawer → **Permissions** থেকেও দেওয়া যাবে।)
+4. অ্যাপ খুললেই `https://wordpress.org/wp-admin/` ডেস্কটপ মোডে লোড হবে — ঠিকানার ঘরে নিজের সাইটের
+   URL বসিয়ে দিন, লগইন করুন, ব্যস।
 
-## ✨ Features
-
-- **Force Desktop Mode** (default ON) — desktop Chrome user-agent, wide viewport, overview mode.
-- **Immersive full-screen** — status + navigation bars hidden automatically; tap to reveal.
-- **WordPress admin shortcuts** — Dashboard, Login, Plugins, Themes, Theme/Plugin Editors, Media, Pages, Posts, Comments, Customizer, Users, Settings, Site Health.
-- **Multi-tab** browsing (long-press a tab chip to close it).
-- **Bookmarks** (persisted in `SharedPreferences`).
-- **Desktop ↔ Mobile toggle** — preview the responsive front-end when you need to.
-- **Clear Cache** (keeps login) and **Reset Site** (fixes stuck-mobile caching).
-- **View Page Source** for on-phone debugging.
-- **Downloads** via the system `DownloadManager` (plugins, exports, media).
-- **App Lock** with biometric + PIN fallback.
-- **Share** the current URL.
-- **Developer Console** — captures `console.log`/errors from any page and runs JavaScript on the fly (great for debugging themes/blocks from the phone).
-- **Local WP auto-detect** — finds a dev server on the emulator loopback (`10.0.2.2`) / `localhost` and opens its `wp-admin`.
-- **WordPress REST API client** — manage Posts & Pages: list, create a draft, and delete, authenticated with an Application Password.
-- **Media / file uploads from the phone** — implements `onShowFileChooser`, so the WordPress media library, image inserts and any `<input type="file">` actually open the system picker (by default Android WebView silently drops file inputs).
-- **Local dev TLS** — optional "Allow Insecure TLS" toggle so self-signed / local dev servers (`10.0.2.2`, LAN IPs) load instead of a blank SSL-error page.
-- **Keep Screen On** — optional toggle so the screen doesn't lock while you read/debug code.
-- **Find in Page** — quick in-page search.
+> বিল্ডটি GitHub Actions-এ অটো-বিল্ড হয় এবং একটি স্থায়ী রিলিজ key দিয়ে সাইন করা হয়, তাই
+> নতুন ভার্সন ইনস্টল করতে আগেরটা আনইনস্টল করতে হয় না।
 
 ---
 
-## 📂 Project structure
+## ✨ ফিচার
+
+- **Force Desktop Mode** (ডিফল্ট ON) — পিওর ডেস্কটপ Chrome UA (`Android`/`Mobile` টোকেন নেই),
+  তাই `wp_is_mobile()` false হয় এবং ফুল ডেস্কটপ `wp-admin` আসে।
+- **Immersive full-screen** — status + navigation bar অটো-হাইড, ট্যাপ করলে ফিরে আসে।
+- **WordPress shortcuts drawer** — Dashboard, Login, Plugins, Themes, Theme/Plugin Editor, Media,
+  Pages, Posts, Comments, Customizer, Users, Settings, Site Health — এক ট্যাপে।
+- **Multi-tab** (long-press = ট্যাব বন্ধ) + **Bookmarks** (persist)।
+- **Media uploads that actually work** — `onShowFileChooser` + ক্যামেরা ক্যাপচার (FileProvider),
+  একাধিক ফাইল সিলেক্ট, WordPress media modal, Elementor/Divi image insert।
+- **Downloads** — সিস্টেম `DownloadManager` দিয়ে `Downloads/DesktopUltra/` ফোল্ডারে।
+- **Local dev** — `10.0.2.2` / `localhost` / `127.0.0.1` অটো-ডিটেক্ট, cleartext + self-signed TLS
+  সাপোর্ট (“Allow Insecure TLS” টগল)।
+- **Developer Console** — পেজের `console.log`/error ক্যাপচার + যেকোনো JavaScript রান।
+- **View Page Source** — ফোন থেকেই HTML/ব্লক ডিবাগ।
+- **Find in Page** (match count সহ)।
+- **WordPress REST API client** — Application Password দিয়ে Posts/Pages list, draft create, delete।
+- **App Lock** — biometric + PIN (SHA-256 হ্যাশ করে রাখা)।
+- **Reset Site** — cache + cookies + local storage ক্লিয়ার, মোবাইল মোডে আটকে যাওয়া সাইট ঠিক করে।
+- **Full-screen dark UI**, বাংলা + English স্ট্রিং, adaptive launcher icon।
+
+---
+
+## 🔐 পারমিশন (সব একসাথে)
+
+অ্যাপটি প্রথম রানে **“Grant all”** ডায়ালগ দেখায়; drawer → **Permissions** থেকেও যেকোনো সময় দেওয়া যায়।
+
+| পারমিশন | কেন লাগে |
+|---|---|
+| `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` | সাইট লোড, REST API, লোকাল সার্ভার ডিটেক্ট |
+| `CAMERA` | `<input type="file" capture>` — ফোন থেকেই ছবি তুলে আপলোড |
+| `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS` | মিডিয়া মডালে ভিডিও/অডিও রেকর্ড |
+| `READ_MEDIA_IMAGES/VIDEO/AUDIO` (13+), `READ_EXTERNAL_STORAGE` (≤12) | গ্যালারি থেকে মিডিয়া লাইব্রেরি আপলোড |
+| `WRITE_EXTERNAL_STORAGE` (≤9) | পুরনো অ্যান্ড্রয়েডে ডাউনলোড সেভ |
+| `POST_NOTIFICATIONS` | ডাউনলোড প্রোগ্রেস/শেষ হওয়ার নোটিফিকেশন |
+| `MANAGE_EXTERNAL_STORAGE` (ঐচ্ছিক, 11+) | “All files access” — যেকোনো ফাইল (SQL dump, plugin zip) অ্যাটাচ |
+| `USE_BIOMETRIC`, `USE_FINGERPRINT` | App Lock |
+| `VIBRATE`, `WAKE_LOCK` | ফিডব্যাক, ডাউনলোড চলাকালে স্ক্রিন জাগানো |
+
+Play Store-এ পাবলিশ করলে `MANAGE_EXTERNAL_STORAGE` বাদ দিতে হবে (Play policy); ব্যক্তিগত/সাইডলোড
+ইনস্টলের জন্য এটি সমস্যা নয়।
+
+---
+
+## 🛠️ নিজে বিল্ড করতে
+
+```bash
+git clone https://github.com/asecredit/Desktop-Ultra.git
+cd Desktop-Ultra
+./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleRelease      # release (keystore/release.jks থাকলে সাইন হবে)
+```
+
+- **Android Studio**: *Open* → এই ফোল্ডার → Gradle sync → ▶ Run।
+- minSdk 24 (Android 7.0), target/compileSdk 34, AGP 8.2.2, Kotlin 1.9.22, JDK 17।
+- CI: প্রতিটি push-এ `.github/workflows/build.yml` debug + release APK বিল্ড করে,
+  artifact আপলোড করে এবং `apk-latest` রিলিজে APK পাবলিশ করে।
+
+---
+
+## 📂 প্রজেক্ট স্ট্রাকচার
 
 ```
 DesktopUltra/
-├── build.gradle                  # root (AGP + Kotlin plugins)
-├── settings.gradle
-├── gradle.properties
+├── build.gradle / settings.gradle / gradle.properties
+├── gradle/wrapper/…                 # Gradle 8.5 wrapper
+├── .github/workflows/build.yml      # APK বিল্ড + রিলিজ
 └── app/
-    ├── build.gradle
+    ├── build.gradle                 # minSdk 24 / targetSdk 34 / signing
     ├── proguard-rules.pro
     └── src/main/
-        ├── AndroidManifest.xml
-        ├── res/                  # layouts, menus, drawables, values, xml
+        ├── AndroidManifest.xml      # সব পারমিশন + FileProvider
+        ├── res/                     # layout, menu, drawable, values, values-bn, xml
         └── java/com/desktopultra/app/
-            ├── UltraApp.kt        # Application context holder
-            ├── Constants.kt       # desktop/mobile UA strings + WP shortcuts
-            ├── Prefs.kt           # settings (desktop, immersive, lock, home…)
-            ├── BookmarkStore.kt   # persisted bookmarks (JSON)
-            ├── UltraWebView.kt     # WebView pre-configured for WP dev
-            ├── DownloadHelper.kt   # system DownloadManager bridge
-            ├── SourceActivity.kt   # view page source
-            ├── LockActivity.kt     # biometric / PIN gate (launcher)
-            └── MainActivity.kt     # browser, tabs, drawer, immersive UI
+            ├── UltraApp.kt          # application context
+            ├── Constants.kt         # desktop/mobile UA + WP shortcuts + console inject
+            ├── Prefs.kt             # settings, PIN (SHA-256)
+            ├── BookmarkStore.kt     # persisted bookmarks
+            ├── PermissionHelper.kt  # সব রানটাইম পারমিশন এক জায়গায়
+            ├── UltraWebView.kt      # pre-configured WebView
+            ├── DownloadHelper.kt    # DownloadManager bridge
+            ├── SourceActivity.kt    # view page source
+            ├── LockActivity.kt      # biometric / PIN gate (launcher)
+            ├── RestActivity.kt      # WP REST API client
+            └── MainActivity.kt      # browser, tabs, drawer, uploads, immersive UI
 ```
 
 ---
 
-## 🛠️ Build & run (Android Studio)
+## 🧠 কেন “force desktop mode” কাজ করে
 
-1. Open **Android Studio** → *Open* → select the `DesktopUltra/` folder.
-2. Let it sync Gradle (it downloads AGP 8.2.2, Kotlin 1.9.22, Material 1.12.0).
-3. Connect a phone (USB debugging on) or start an emulator.
-4. Click ▶ **Run** (or `Shift+F10`).
-5. On first launch the app opens `https://wordpress.org/wp-admin/` in desktop mode.
-
-Minimum SDK 24 (Android 7.0), target/compile SDK 34.
-
----
-
-## 🚀 Publish to GitHub
-
-The project is initialised as a git repo. To put it on GitHub named **Desktop Ultra**:
-
-```bash
-# from the DesktopUltra/ folder
-git remote add origin https://github.com/<you>/desktop-ultra.git
-git branch -M main
-git push -u origin main
-```
-
-Or create the repo on GitHub and push. (If you paste a GitHub
-Personal Access Token with `repo` scope, I can run the push for you.)
-
----
-
-## 🧠 Why “force desktop mode” works
-
-WordPress serves different `wp-admin` markup and sets `wp_is_mobile()` based on the
-**User-Agent** string. Android WebViews/Chrome send a UA containing `Android` and usually
-`Mobile`, which triggers the mobile admin. `UltraWebView` replaces that with:
+WordPress তার `wp_is_mobile()` এবং `wp-admin` মার্কআপ **User-Agent** দেখে ঠিক করে। অ্যান্ড্রয়েড
+WebView/Chrome-এর UA-তে `Android` আর `Mobile` থাকে, তাই মোবাইল ড্যাশবোর্ড আসে (WP Trac #32747)।
+`UltraWebView` সেই UA বদলে দেয়:
 
 ```
 Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 ```
 
-Combined with `useWideViewPort(true)` + `loadWithOverviewMode(true)`, the desktop
-dashboard fits the phone and all admin tools become available.
+সাথে `useWideViewPort` + `loadWithOverviewMode` — তাই ফুল ডেস্কটপ ড্যাশবোর্ড ফোনের স্ক্রিনে ফিট হয়
+এবং Elementor/Divi, theme/plugin editor, custom fields সবই কাজ করে।
 
 ---
 
-## 🤖 Build & Download (GitHub Actions)
+## ❓ সমস্যা হলে
 
-This repo ships a GitHub Actions workflow (`.github/workflows/build.yml`) that builds a debug APK on every push to `main`.
+| সমস্যা | সমাধান |
+|---|---|
+| APK ইনস্টল হচ্ছে না | আগের ভার্সন আনইনস্টল করুন, “Install unknown apps” allow করুন |
+| ফাইল আপলোড কাজ করছে না | drawer → Permissions → Grant all |
+| সাইট মোবাইল মোডে আটকে আছে | drawer → “Reset Site (fix stuck mobile)” |
+| লোকাল সার্ভার খুলছে না | drawer → “Allow Insecure TLS (dev)” + `http://10.0.2.2` (emulator) / LAN IP |
+| লগইন থাকছে না | cookies ক্লিয়ার করবেন না; “Clear Cache” শুধু ক্যাশে মোছে |
 
-1. Open the repo **Actions** tab → **Build APK**.
-2. Click the latest run → **DesktopUltra-APK** artifact → download the zip.
-3. Extract `app-debug.apk` and install it on your phone (allow “Install from unknown sources”).
+---
 
-## 👤 Developer
+## 👤 ডেভেলপার
 
-Built by **[SiDi Digital](https://sidi.digital)** — a web & WordPress development studio.
+**[SiDi Digital](https://sidi.digital)** — web & WordPress development studio.
 
-## 📜 License
+## 📜 লাইসেন্স
 
-MIT — free to use, modify and ship.
+MIT — ব্যবহার, পরিবর্তন ও ডিস্ট্রিবিউশন সম্পূর্ণ ফ্রি।

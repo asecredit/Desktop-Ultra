@@ -9,6 +9,7 @@
     <string name="section_settings">Settings</string>
     <string name="section_bookmarks">Bookmarks</string>
 
+    <!-- App lock -->
     <string name="lock_title">Desktop Ultra is locked</string>
     <string name="lock_subtitle">Unlock to continue</string>
     <string name="unlock">Unlock</string>
@@ -18,6 +19,7 @@
     <string name="set_pin">Set a 4–12 digit PIN to lock the app</string>
     <string name="pin_changed">PIN updated</string>
 
+    <!-- Browser -->
     <string name="cache_cleared">Cache cleared</string>
     <string name="bookmark_added">Bookmark added</string>
     <string name="bookmark_removed">Bookmark removed</string>
@@ -30,12 +32,36 @@
     <string name="confirm_clear_data">This clears cache, cookies and local storage for ALL sites (you will be logged out). Use it only when a site is stuck in mobile mode. Continue?</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
+    <string name="share_link">Share link</string>
+    <string name="no_app_for_link">No app can open this link</string>
+    <string name="choose_file">Choose a file for upload</string>
+    <string name="open_drawer">Open menu</string>
+    <string name="menu">Menu</string>
+    <string name="url_hint">Search or type site address</string>
 
+    <!-- Find in page -->
+    <string name="find_in_page">Find in page</string>
+    <string name="find">Find</string>
+    <string name="find_hint">Search on page</string>
+    <string name="find_clear">Clear</string>
+    <string name="no_matches">No matches on this page</string>
+    <string name="matches_found">%1$d match(es) found</string>
+
+    <!-- Permissions -->
+    <string name="permissions_title">Permissions</string>
+    <string name="permissions_body">Desktop Ultra works best with every permission granted: camera and microphone for media uploads, photos and files for the WordPress media library, and notifications for downloads.</string>
+    <string name="permissions_missing">%1$d permission(s) still missing</string>
+    <string name="permissions_all_files">All files access: %1$s</string>
+    <string name="grant_all">Grant all</string>
+    <string name="all_files_access">All files access</string>
+    <string name="app_settings">App settings</string>
+    <string name="later">Later</string>
+    <string name="reset_site_title">Reset Site (fix stuck mobile)</string>
+    <string name="permissions_menu">Permissions</string>
+
+    <!-- About -->
     <string name="about_title">About Desktop Ultra</string>
     <string name="dev_by">Developed by SiDi Digital · https://sidi.digital</string>
     <string name="visit_site">Visit sidi.digital</string>
     <string name="developer">SiDi Digital</string>
-    <string name="open_drawer">Open menu</string>
-    <string name="menu">Menu</string>
-    <string name="url_hint">Search or type site address</string>
 </resources>

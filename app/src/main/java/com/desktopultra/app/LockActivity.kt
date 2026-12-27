@@ -43,6 +43,13 @@ class LockActivity : AppCompatActivity() {
         finish()
     }
 
+    /** While the app is locked, the back button must not reveal anything. */
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (!Prefs.lockEnabled) super.onBackPressed()
+        // locked: swallow the event
+    }
+
     private fun showBiometric() {
         val executor: Executor = ContextCompat.getMainExecutor(this)
         val prompt = BiometricPrompt(this, executor,
@@ -76,7 +83,7 @@ class LockActivity : AppCompatActivity() {
             .setTitle(R.string.enter_pin)
             .setView(input)
             .setPositiveButton(R.string.unlock) { _, _ ->
-                if (input.text.toString() == Prefs.pin) {
+                if (Prefs.checkPin(input.text.toString())) {
                     startMain()
                 } else {
                     Snackbar.make(binding.root, R.string.wrong_pin, Snackbar.LENGTH_SHORT).show()

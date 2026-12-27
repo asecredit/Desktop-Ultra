@@ -2,7 +2,10 @@ package com.desktopultra.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.provider.MediaStore
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -23,11 +26,13 @@ import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.view.GravityCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -67,6 +72,9 @@ class MainActivity : AppCompatActivity() {
     private var uploadCallback: ValueCallback<Array<Uri>>? = null
     private val REQ_FILE = 9001
 
+    /** Set when the user picks "Camera" in the upload chooser. */
+    private var cameraUri: Uri? = null
+
     private var pendingDownload: PendingDownload? = null
     private data class PendingDownload(
         val url: String, val ua: String, val cd: String, val mt: String
@@ -86,9 +94,18 @@ class MainActivity : AppCompatActivity() {
         setupDrawer()
         setupTouchToToggle()
 
+        // wp-admin + plugin/theme screens load admin-ajax and iframes in a frame;
+        // third-party cookies must be accepted or those panels silently fail.
+        CookieManager.getInstance().setAcceptCookie(true)
+
         if (tabs.isEmpty()) newTab(Prefs.homeUrl)
         applyScreenOn()
         setUiVisible(true)
+
+        if (!Prefs.permissionsAsked) {
+            Prefs.permissionsAsked = true
+            permissionsDialog()
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -182,6 +199,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             R.id.nav_lock -> lockFlow()
+            R.id.nav_permissions -> permissionsDialog()
             R.id.nav_set_home -> {
                 val u = activeWebView()?.url
                 if (!u.isNullOrBlank()) {
@@ -248,6 +266,7 @@ class MainActivity : AppCompatActivity() {
         wv.webChromeClient = DUChrome()
         wv.setDownloadListener(downloadListener)
         wv.addJavascriptInterface(ConsoleBridge, "AndroidConsole")
+        CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true)
         wv.layoutParams = android.widget.FrameLayout.LayoutParams(
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT
@@ -335,7 +354,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun confirmClearData() {
         AlertDialog.Builder(this)
-            .setTitle(R.string.nav_clear_data)
+            .setTitle(R.string.reset_site_title)
             .setMessage(R.string.confirm_clear_data)
             .setPositiveButton(R.string.yes) { _, _ ->
                 activeWebView()?.apply {
@@ -367,12 +386,29 @@ class MainActivity : AppCompatActivity() {
 
     private fun shareCurrent() {
         val url = activeWebView()?.url ?: return
-        val intent = android.content.Intent().apply {
-            action = android.content.Intent.ACTION_SEND
+        val intent = Intent().apply {
+            action = Intent.ACTION_SEND
             type = "text/plain"
-            putExtra(android.content.Intent.EXTRA_TEXT, url)
+            putExtra(Intent.EXTRA_TEXT, url)
         }
-        startActivity(android.content.Intent.createChooser(intent, "Share link"))
+        startActivity(Intent.createChooser(intent, getString(R.string.share_link)))
+    }
+
+    /** Opens non-web schemes (mailto:, tel:, intent:, market:) with the system. */
+    private fun openExternally(uri: Uri): Boolean {
+        return try {
+            val raw = uri.toString()
+            val intent = if (raw.startsWith("intent:")) {
+                Intent.parseUri(raw, Intent.URI_INTENT_SCHEME)
+            } else {
+                Intent(Intent.ACTION_VIEW, uri)
+            }
+            startActivity(intent)
+            true
+        } catch (t: Throwable) {
+            toast(getString(R.string.no_app_for_link))
+            true
+        }
     }
 
     // -----------------------------------------------------------------------------------------
@@ -392,7 +428,7 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(R.string.yes) { _, _ ->
                 val pin = input.text.toString()
                 if (pin.length >= 4) {
-                    Prefs.pin = pin
+                    Prefs.setPin(pin)
                     Prefs.lockEnabled = true
                     toast(getString(R.string.lock_enabled))
                 } else {
@@ -468,8 +504,16 @@ class MainActivity : AppCompatActivity() {
             view: WebView?,
             request: WebResourceRequest?
         ): Boolean {
-            // Load everything inside our WebView (no external browser jumps).
-            return false
+            val uri = request?.url ?: return false
+            val scheme = (uri.scheme ?: "").lowercase()
+            // Browsing stays inside our WebView — no jumps to external browsers.
+            if (scheme == "http" || scheme == "https" || scheme == "about" ||
+                scheme == "javascript" || scheme == "data" || scheme == "file"
+            ) {
+                return false
+            }
+            // mailto: / tel: / whatsapp: / intent: / market: … hand over to the OS.
+            return openExternally(uri)
         }
 
         override fun onReceivedSslError(
@@ -490,9 +534,9 @@ class MainActivity : AppCompatActivity() {
             isUserGesture: Boolean,
             resultMsg: android.os.Message?
         ): Boolean {
-            val newTab = newTab("", activate = true)
+            val created = newTab("", activate = true)
             val transport = resultMsg?.obj as? WebView.WebViewTransport
-            transport?.webView = newTab.webView
+            transport?.webView = created.webView
             resultMsg?.sendToTarget()
             return true
         }
@@ -508,8 +552,9 @@ class MainActivity : AppCompatActivity() {
             tabs.find { it.webView == view }?.let { it.title = title ?: "" }
         }
 
-        // Make <input type="file"> work: open the system picker and return the URI.
-        // Without this, WordPress media uploads / image inserts do nothing on Android.
+        // Make <input type="file"> work: open the system picker (gallery, files) plus
+        // the camera, and return the URI. Without this, WordPress media uploads,
+        // image inserts and plugin file pickers do nothing on Android.
         override fun onShowFileChooser(
             view: WebView?,
             filePathCallback: ValueCallback<Array<Uri>>,
@@ -517,16 +562,54 @@ class MainActivity : AppCompatActivity() {
         ): Boolean {
             uploadCallback?.onReceiveValue(null)
             uploadCallback = filePathCallback
-            val intent = fileChooserParams?.createIntent()
-            if (intent == null) {
-                uploadCallback = null
-                return false
+            cameraUri = null
+
+            val accept = fileChooserParams?.acceptTypes?.joinToString(",") ?: "*/*"
+
+            val contentIntent = try {
+                fileChooserParams?.createIntent()
+            } catch (t: Throwable) {
+                null
+            } ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
             }
+
+            val extraIntents = mutableListOf<Intent>()
+            if (accept.contains("image", ignoreCase = true) || accept.contains("*/*")) {
+                try {
+                    val dir = File(cacheDir, "captures")
+                    if (!dir.exists()) dir.mkdirs()
+                    val photo = File(dir, "capture_" + System.currentTimeMillis() + ".jpg")
+                    val uri = FileProvider.getUriForFile(
+                        this@MainActivity,
+                        packageName + ".fileprovider",
+                        photo
+                    )
+                    cameraUri = uri
+                    val cam = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                        putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                    }
+                    extraIntents.add(cam)
+                } catch (t: Throwable) {
+                    cameraUri = null
+                }
+            }
+
+            val chooser = Intent.createChooser(contentIntent, getString(R.string.choose_file))
+            if (extraIntents.isNotEmpty()) {
+                chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, extraIntents.toTypedArray())
+            }
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
             return try {
-                startActivityForResult(intent, REQ_FILE)
+                startActivityForResult(chooser, REQ_FILE)
                 true
             } catch (e: Exception) {
                 uploadCallback = null
+                cameraUri = null
                 false
             }
         }
@@ -644,30 +727,78 @@ Long-press a tab chip to close it. Tap the screen to show/hide the controls.
     }
 
     private fun findInPage() {
-        val input = EditText(this).apply { hint = "Search on page" }
+        val wv = activeWebView() ?: return
+        val input = EditText(this).apply { hint = getString(R.string.find_hint) }
         AlertDialog.Builder(this)
-            .setTitle("Find in page")
+            .setTitle(R.string.find_in_page)
             .setView(input)
-            .setPositiveButton("Find") { _, _ ->
+            .setPositiveButton(R.string.find) { _, _ ->
                 val q = input.text.toString()
-                if (q.isNotBlank()) activeWebView()?.showFindDialog(q, true)
+                if (q.isNotBlank()) {
+                    wv.setFindListener { _, matches, _ ->
+                        if (matches <= 0) {
+                            toast(getString(R.string.no_matches))
+                        } else {
+                            toast(getString(R.string.matches_found, matches))
+                        }
+                    }
+                    wv.findAllAsync(q)
+                }
             }
+            .setNeutralButton(R.string.find_clear) { _, _ -> wv.clearMatches() }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
     @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == REQ_FILE) {
-            val results = if (resultCode == RESULT_OK && data != null) {
-                val uri = data.data
-                if (uri != null) arrayOf(uri) else null
-            } else null
+            var results: Array<Uri>? = null
+            if (resultCode == RESULT_OK) {
+                val clip = data?.clipData
+                if (clip != null && clip.itemCount > 0) {
+                    results = Array(clip.itemCount) { clip.getItemAt(it).uri }
+                } else if (data?.data != null) {
+                    results = arrayOf(data.data!!)
+                } else if (cameraUri != null) {
+                    results = arrayOf(cameraUri!!)
+                }
+            }
             uploadCallback?.onReceiveValue(results)
             uploadCallback = null
+            cameraUri = null
         } else {
             super.onActivityResult(requestCode, resultCode, data)
         }
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // Permissions — asked once on first launch, repeatable from the drawer
+    // -----------------------------------------------------------------------------------------
+    private fun permissionsDialog() {
+        val missing = PermissionHelper.missing(this)
+        val allFiles = !PermissionHelper.hasAllFilesAccess()
+        val message = buildString {
+            append(getString(R.string.permissions_body))
+            append("\n\n")
+            append(getString(R.string.permissions_missing, missing.size))
+            append("\n")
+            append(getString(R.string.permissions_all_files, if (allFiles) "OFF" else "ON"))
+            if (missing.isNotEmpty()) {
+                append("\n\n")
+                append(missing.joinToString("\n") { "• " + it.substringAfterLast('.') })
+            }
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.permissions_title)
+            .setMessage(message)
+            .setPositiveButton(R.string.grant_all) { _, _ -> PermissionHelper.requestAll(this) }
+            .setNeutralButton(R.string.all_files_access) { _, _ ->
+                PermissionHelper.openAllFilesSettings(this)
+            }
+            .setNegativeButton(R.string.later, null)
+            .show()
     }
 
     // -----------------------------------------------------------------------------------------
