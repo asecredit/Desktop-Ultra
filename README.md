@@ -1,7 +1,7 @@
-# 🖥️ Desktop Ultra
+# 🖥️ Desktop Ultra 2.0
 
-**Android-এর জন্য WordPress ডেভেলপমেন্ট ব্রাউজার** — ফোন থেকেই ফুল `wp-admin`, প্লাগিন/থিম এডিটর,
-মিডিয়া আপলোড আর REST API। তৈরি করেছে **[SiDi Digital](https://sidi.digital)**।
+**Android-এর জন্য ডেস্কটপ-ক্লাস ব্রাউজার** — সাথে WordPress ডেভেলপমেন্টের সব টুল।
+তৈরি করেছে **[SiDi Digital](https://sidi.digital)**।
 
 [![Build APK](https://github.com/asecredit/Desktop-Ultra/actions/workflows/build.yml/badge.svg)](https://github.com/asecredit/Desktop-Ultra/actions/workflows/build.yml)
 
@@ -12,81 +12,100 @@
 | কী | লিংক |
 |---|------|
 | **সরাসরি APK (সবসময় নতুন)** | **[⬇ DesktopUltra-latest.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-latest.apk)** |
-| ভার্সন-পিন করা APK | [DesktopUltra-1.2.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-1.2.0.apk) |
-| সব রিলিজ (সবসময় নতুন বিল্ড) | https://github.com/asecredit/Desktop-Ultra/releases/latest |
-| সোর্স + বিল্ড লগ | https://github.com/asecredit/Desktop-Ultra |
+| ভার্সন-পিন করা (2.0.0) | [DesktopUltra-2.0.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-2.0.0.apk) |
+| রিলিজ পেজ (ভেরিফিকেশন সহ) | https://github.com/asecredit/Desktop-Ultra/releases/latest |
 
 **ইনস্টল করার নিয়ম**
 
 1. উপরের লিংক থেকে `DesktopUltra-latest.apk` ফোনে ডাউনলোড করুন।
-2. ফাইলটি ওপেন করুন → “Install unknown apps” / “Unknown sources” Allow করুন (ব্রাউজার বা ফাইল ম্যানেজারের জন্য)।
-3. Install → Open। প্রথমবার অ্যাপ খুললে **“Grant all”** চাপুন — ক্যামেরা, মাইক, ফটো/ফাইল আর
-   নোটিফিকেশনের পারমিশন দিয়ে দিন। (পরে drawer → **Permissions** থেকেও দেওয়া যাবে।)
-4. অ্যাপ খুললেই `https://wordpress.org/wp-admin/` ডেস্কটপ মোডে লোড হবে — ঠিকানার ঘরে নিজের সাইটের
-   URL বসিয়ে দিন, লগইন করুন, ব্যস।
+2. ফাইলটি ওপেন করুন → “Install unknown apps” Allow করুন (ব্রাউজার/ফাইল ম্যানেজারের জন্য)।
+3. Install → Open। প্রথম স্ক্রিনে **Grant all** চাপুন (ক্যামেরা, মাইক, ফটো/ফাইল, নোটিফিকেশন)।
+   পরে drawer → **Permissions** থেকেও দেওয়া যাবে।
+4. অ্যাপ খুললেই **New Tab** পেজ আসবে — উপরের অ্যাড্রেস বারে সাইটের ঠিকানা লিখুন বা সার্চ করুন।
 
-> বিল্ডটি GitHub Actions-এ অটো-বিল্ড হয় এবং একটি স্থায়ী রিলিজ key দিয়ে সাইন করা হয়, তাই
-> নতুন ভার্সন ইনস্টল করতে আগেরটা আনইনস্টল করতে হয় না।
-
----
-
-## ✨ ফিচার
-
-- **Force Desktop Mode** (ডিফল্ট ON) — পিওর ডেস্কটপ Chrome UA (`Android`/`Mobile` টোকেন নেই),
-  তাই `wp_is_mobile()` false হয় এবং ফুল ডেস্কটপ `wp-admin` আসে।
-- **Immersive full-screen** — status + navigation bar অটো-হাইড, ট্যাপ করলে ফিরে আসে।
-- **WordPress shortcuts drawer** — Dashboard, Login, Plugins, Themes, Theme/Plugin Editor, Media,
-  Pages, Posts, Comments, Customizer, Users, Settings, Site Health — এক ট্যাপে।
-- **Multi-tab** (long-press = ট্যাব বন্ধ) + **Bookmarks** (persist)।
-- **Media uploads that actually work** — `onShowFileChooser` + ক্যামেরা ক্যাপচার (FileProvider),
-  একাধিক ফাইল সিলেক্ট, WordPress media modal, Elementor/Divi image insert।
-- **Downloads** — সিস্টেম `DownloadManager` দিয়ে `Downloads/DesktopUltra/` ফোল্ডারে।
-- **Local dev** — `10.0.2.2` / `localhost` / `127.0.0.1` অটো-ডিটেক্ট, cleartext + self-signed TLS
-  সাপোর্ট (“Allow Insecure TLS” টগল)।
-- **Developer Console** — পেজের `console.log`/error ক্যাপচার + যেকোনো JavaScript রান।
-- **View Page Source** — ফোন থেকেই HTML/ব্লক ডিবাগ।
-- **Find in Page** (match count সহ)।
-- **WordPress REST API client** — Application Password দিয়ে Posts/Pages list, draft create, delete।
-- **App Lock** — biometric + PIN (SHA-256 হ্যাশ করে রাখা)।
-- **Reset Site** — cache + cookies + local storage ক্লিয়ার, মোবাইল মোডে আটকে যাওয়া সাইট ঠিক করে।
-- **Full-screen dark UI**, বাংলা + English স্ট্রিং, adaptive launcher icon।
+> ⚠️ আগের **1.2.0** ভার্সন ইনস্টল করা থাকলে একবার আনইনস্টল করে নিন (সাইনিং কি বদলেছে)।
+> 2.0.0 থেকে সব আপডেট একই কি-তে সাইন হয় — এরপর সরাসরি ইনস্টল/আপডেট হবে।
+> বিল্ডে অ্যাড্রেস বারের ঠিক পাশে থাকা অ্যাপ আইকনে লা-চারার হিসেবেও কাজ করে।
 
 ---
 
-## 🔐 পারমিশন (সব একসাথে)
+## ✨ ব্রাউজার ফিচার (2.0)
 
-অ্যাপটি প্রথম রানে **“Grant all”** ডায়ালগ দেখায়; drawer → **Permissions** থেকেও যেকোনো সময় দেওয়া যায়।
+**নেভিগেশন**
+- **New Tab পেজ** — টপ সাইট (ভিজিট কাউন্ট অনুযায়ী), বুকমার্ক, রিসেন্ট হিস্ট্রি, সার্চ বক্স
+- **Omnibox** — লিখতে লিখতেই সাজেশন (হিস্ট্রি + বুকমার্ক + “Search Google for …”), URL/সার্চ অটো-ডিটেক্ট
+- **আনলিমিটেড ট্যাব** — ট্যাব স্ট্রিপ, ট্যাব সুইচার, long-press = ট্যাব বন্ধ
+- **Incognito ট্যাব** — হিস্ট্রি/সেশন সেভ হয় না
+- **Session restore** — অ্যাপ বন্ধ করে খুললেও ট্যাব ফিরে আসে
+- Pull-to-refresh, immersive full-screen, auto-hiding toolbar
 
-| পারমিশন | কেন লাগে |
+**স্পিড ও প্রাইভেসি**
+- **Ad / tracker blocker** (≈120 হোস্ট, ইন-মেমরি, শূন্য লেটেন্সি) + কাউন্টার
+- **Image block** (ডেটা সেভার), **Force dark** (algorithmic darkening — যেসব সাইটে ডার্ক মোড নেই সেগুলোতেও)
+- Page zoom (75–175%), ক্যাশে/কুকি কন্ট্রোল
+
+**পেজ টুলস**
+- **Reader mode** (টেক্সট এক্সট্রাক্ট করে পরিষ্কার পড়া)
+- **Find in page** — ম্যাচ কাউন্ট, next / prev
+- **Save page** (HTML → শেয়ার), **Print / PDF**, **Copy link**, **Share**
+- **View page source** + **JavaScript console** (পেজের console.log ধরে)
+- **লিংকে long-press** → new tab / incognito / copy / share / download
+
+**সেটিংস (drawer → Settings)**
+- সার্চ ইঞ্জিন (Google, DuckDuckGo, Bing, Startpage, Yandex)
+- **User agent প্রিসেট** — Desktop Chrome / Safari / Edge / Firefox / Googlebot / Android / iPad + **Custom UA**
+- Desktop/mobile টগল, JavaScript, Cookies, Ad-block, Image block, Force dark, Zoom,
+  Suggestions, Session restore, Immersive, Keep screen on, Insecure TLS, Home page
+- **Per-site override** — কোনো একটা সাইটকে স্থায়ীভাবে ডেস্কটপ বা মোবাইল মোডে রাখা (drawer → Site settings)
+- ব্রাউজিং ডেটা ক্লিয়ার
+
+**ইতিহাস / বুকমার্ক / ডাউনলোড**
+- History: সার্চ, রিমুভ, সব ক্লিয়ার
+- Bookmarks: সার্চ, rename, delete, স্টার দিয়ে এক ট্যাপে যোগ/বাদ
+- Downloads ম্যানেজার: প্রোগ্রেস, open, share (ফাইল যায় `Downloads/DesktopUltra/`-এ)
+
+## 🧰 WordPress টুলস (আগের মতোই, এখন drawer → **WordPress shortcuts**)
+
+Dashboard · Login · Plugins · Themes · Theme Editor · Plugin Editor · Media Library ·
+Pages · Posts · Comments · Customizer · Users · Settings · Site Health — এক ট্যাপে।
+
+- **Media uploads সত্যিই কাজ করে** — gallery + **camera capture** (FileProvider), multi-file
+- **WP REST API ক্লায়েন্ট** (Application Password দিয়ে posts/pages list, draft create, delete)
+- **App Lock** — biometric + PIN (SHA-256 হ্যাশ)
+- Local dev: `10.0.2.2` / `localhost` ডিটেক্ট, cleartext + self-signed TLS সাপোর্ট
+
+---
+
+## 🔐 পারমিশন
+
+প্রথম রানে **Grant all** ডায়ালগ; drawer → **Permissions** থেকেও যেকোনো সময়।
+
+| পারমিশন | কেন |
 |---|---|
-| `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` | সাইট লোড, REST API, লোকাল সার্ভার ডিটেক্ট |
-| `CAMERA` | `<input type="file" capture>` — ফোন থেকেই ছবি তুলে আপলোড |
-| `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS` | মিডিয়া মডালে ভিডিও/অডিও রেকর্ড |
-| `READ_MEDIA_IMAGES/VIDEO/AUDIO` (13+), `READ_EXTERNAL_STORAGE` (≤12) | গ্যালারি থেকে মিডিয়া লাইব্রেরি আপলোড |
-| `WRITE_EXTERNAL_STORAGE` (≤9) | পুরনো অ্যান্ড্রয়েডে ডাউনলোড সেভ |
-| `POST_NOTIFICATIONS` | ডাউনলোড প্রোগ্রেস/শেষ হওয়ার নোটিফিকেশন |
-| `MANAGE_EXTERNAL_STORAGE` (ঐচ্ছিক, 11+) | “All files access” — যেকোনো ফাইল (SQL dump, plugin zip) অ্যাটাচ |
-| `USE_BIOMETRIC`, `USE_FINGERPRINT` | App Lock |
-| `VIBRATE`, `WAKE_LOCK` | ফিডব্যাক, ডাউনলোড চলাকালে স্ক্রিন জাগানো |
-
-Play Store-এ পাবলিশ করলে `MANAGE_EXTERNAL_STORAGE` বাদ দিতে হবে (Play policy); ব্যক্তিগত/সাইডলোড
-ইনস্টলের জন্য এটি সমস্যা নয়।
+| `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` | সাইট, REST API, লোকাল সার্ভার |
+| `CAMERA`, `RECORD_AUDIO` | ছবি/ভিডিও তুলে WordPress-এ আপলোড, সাইটের camera permission |
+| `READ_MEDIA_IMAGES/VIDEO/AUDIO` (13+), `READ_EXTERNAL_STORAGE` (≤12) | গ্যালারি থেকে আপলোড |
+| `WRITE_EXTERNAL_STORAGE` (≤9) | পুরনো অ্যান্ড্রয়েডে ডাউনলোড |
+| `POST_NOTIFICATIONS` | ডাউনলোড নোটিফিকেশন |
+| `MANAGE_EXTERNAL_STORAGE` (ঐচ্ছিক) | “All files access” — যেকোনো ফাইল অ্যাটাচ |
+| `USE_BIOMETRIC`, `USE_FINGERPRINT` | App lock |
+| `VIBRATE`, `WAKE_LOCK` | ফিডব্যাক, ডাউনলোড চলাকালে |
 
 ---
 
-## 🛠️ নিজে বিল্ড করতে
+## 🛠️ নিজে বিল্ড
 
 ```bash
 git clone https://github.com/asecredit/Desktop-Ultra.git
 cd Desktop-Ultra
 ./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
-./gradlew :app:assembleRelease      # release (keystore/release.jks থাকলে সাইন হবে)
+./gradlew :app:assembleRelease      # keystore/release.p12 দিয়ে সাইন হয়
 ```
 
-- **Android Studio**: *Open* → এই ফোল্ডার → Gradle sync → ▶ Run।
-- minSdk 24 (Android 7.0), target/compileSdk 34, AGP 8.2.2, Kotlin 1.9.22, JDK 17।
-- CI: প্রতিটি push-এ `.github/workflows/build.yml` debug + release APK বিল্ড করে,
-  artifact আপলোড করে এবং `apk-latest` রিলিজে APK পাবলিশ করে।
+- Android Studio → *Open* → Gradle sync → ▶ Run
+- minSdk 24 (Android 7.0) · target/compileSdk 34 · AGP 8.2.2 · Kotlin 1.9.22 · JDK 17
+- CI: প্রতিটি push-এ debug + signed release APK, `aapt2`/`apksigner` ভেরিফিকেশন,
+  এবং `apk-latest` রিলিজে অটো আপলোড (একই সাইনিং কি, তাই আপডেট ইনস্টল সহজ)
 
 ---
 
@@ -94,44 +113,26 @@ cd Desktop-Ultra
 
 ```
 DesktopUltra/
-├── build.gradle / settings.gradle / gradle.properties
-├── gradle/wrapper/…                 # Gradle 8.5 wrapper
-├── .github/workflows/build.yml      # APK বিল্ড + রিলিজ
-└── app/
-    ├── build.gradle                 # minSdk 24 / targetSdk 34 / signing
-    ├── proguard-rules.pro
-    └── src/main/
-        ├── AndroidManifest.xml      # সব পারমিশন + FileProvider
-        ├── res/                     # layout, menu, drawable, values, values-bn, xml
-        └── java/com/desktopultra/app/
-            ├── UltraApp.kt          # application context
-            ├── Constants.kt         # desktop/mobile UA + WP shortcuts + console inject
-            ├── Prefs.kt             # settings, PIN (SHA-256)
-            ├── BookmarkStore.kt     # persisted bookmarks
-            ├── PermissionHelper.kt  # সব রানটাইম পারমিশন এক জায়গায়
-            ├── UltraWebView.kt      # pre-configured WebView
-            ├── DownloadHelper.kt    # DownloadManager bridge
-            ├── SourceActivity.kt    # view page source
-            ├── LockActivity.kt      # biometric / PIN gate (launcher)
-            ├── RestActivity.kt      # WP REST API client
-            └── MainActivity.kt      # browser, tabs, drawer, uploads, immersive UI
+├── keystore/release.p12             # স্থায়ী রিলিজ সাইনিং কি
+├── .github/workflows/build.yml      # বিল্ড + ভেরিফাই + রিলিজ
+└── app/src/main/
+    ├── AndroidManifest.xml          # পারমিশন, FileProvider, সব Activity
+    ├── res/                         # layout, menu, drawable, values(+bn), xml
+    └── java/com/desktopultra/app/
+        ├── MainActivity.kt          # ব্রাউজার: ট্যাব, omnibox, সাজেশন, শর্টকাট, আপলোড
+        ├── UltraWebView.kt          # UA প্রিসেট, force-dark, zoom, cookies
+        ├── NewTabPage.kt            # New Tab পেজ + JS bridge
+        ├── HistoryStore.kt          # হিস্ট্রি + ভিজিট কাউন্ট (টপ সাইট)
+        ├── BookmarkStore.kt         # বুকমার্ক
+        ├── TabStore.kt              # সেশন রিস্টোর
+        ├── SiteStore.kt             # per-site ডেস্কটপ/মোবাইল
+        ├── AdBlocker.kt             # হোস্ট-ব্লকলিস্ট
+        ├── Prefs.kt                 # সব সেটিংস + PIN হ্যাশ
+        ├── PermissionHelper.kt      # সব রানটাইম পারমিশন
+        ├── HistoryActivity.kt · BookmarksActivity.kt · DownloadsActivity.kt · SettingsActivity.kt
+        ├── SourceActivity.kt · RestActivity.kt · LockActivity.kt
+        ├── DownloadHelper.kt · ConsoleBridge.kt · Constants.kt · UltraApp.kt
 ```
-
----
-
-## 🧠 কেন “force desktop mode” কাজ করে
-
-WordPress তার `wp_is_mobile()` এবং `wp-admin` মার্কআপ **User-Agent** দেখে ঠিক করে। অ্যান্ড্রয়েড
-WebView/Chrome-এর UA-তে `Android` আর `Mobile` থাকে, তাই মোবাইল ড্যাশবোর্ড আসে (WP Trac #32747)।
-`UltraWebView` সেই UA বদলে দেয়:
-
-```
-Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
-(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
-```
-
-সাথে `useWideViewPort` + `loadWithOverviewMode` — তাই ফুল ডেস্কটপ ড্যাশবোর্ড ফোনের স্ক্রিনে ফিট হয়
-এবং Elementor/Divi, theme/plugin editor, custom fields সবই কাজ করে।
 
 ---
 
@@ -139,11 +140,12 @@ Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 
 | সমস্যা | সমাধান |
 |---|---|
-| APK ইনস্টল হচ্ছে না | আগের ভার্সন আনইনস্টল করুন, “Install unknown apps” allow করুন |
+| APK ইনস্টল হচ্ছে না | আগের 1.x আনইনস্টল করুন, “Install unknown apps” allow করুন |
+| সাইট মোবাইল লেআউটে আসছে | drawer → **Desktop / mobile mode** বা **Site settings** → Force desktop |
+| সাইট ভেঙে দেখাচ্ছে (ব্লক) | drawer → **Ad / tracker blocker** বন্ধ করে রিলোড |
 | ফাইল আপলোড কাজ করছে না | drawer → Permissions → Grant all |
-| সাইট মোবাইল মোডে আটকে আছে | drawer → “Reset Site (fix stuck mobile)” |
-| লোকাল সার্ভার খুলছে না | drawer → “Allow Insecure TLS (dev)” + `http://10.0.2.2` (emulator) / LAN IP |
-| লগইন থাকছে না | cookies ক্লিয়ার করবেন না; “Clear Cache” শুধু ক্যাশে মোছে |
+| লোকাল সার্ভার খুলছে না | Settings → **Allow insecure TLS** + `http://10.0.2.2` (emulator) বা LAN IP |
+| ডার্ক মোড সাইট নষ্ট করছে | Settings → Force dark OFF |
 
 ---
 
@@ -154,3 +156,7 @@ Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 ## 📜 লাইসেন্স
 
 MIT — ব্যবহার, পরিবর্তন ও ডিস্ট্রিবিউশন সম্পূর্ণ ফ্রি।
+
+> `keystore/release.p12` পাবলিক রিপোতে রাখা হয়েছে যাতে যে কেউ নিজের জন্য বিল্ড করলেও
+> একই সিগনেচার পায় এবং আপডেট ইনস্টল করা যায়। ব্যক্তিগত ব্যবহারের জন্য ঠিক আছে;
+> Play Store-এ পাবলিশ করতে চাইলে নিজের প্রাইভেট কি ব্যবহার করুন।

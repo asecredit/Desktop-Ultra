@@ -636,6 +636,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showFindBar() {
+        setUiVisible(true)
         binding.findBar.visibility = View.VISIBLE
         binding.findInput.requestFocus()
         handler.removeCallbacks(hideRunnable)
