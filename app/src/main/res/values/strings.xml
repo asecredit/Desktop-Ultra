@@ -32,6 +32,9 @@
     <string name="no">No</string>
 
     <string name="about_title">About Desktop Ultra</string>
+    <string name="dev_by">Developed by SiDi Digital · https://sidi.digital</string>
+    <string name="visit_site">Visit sidi.digital</string>
+    <string name="developer">SiDi Digital</string>
     <string name="open_drawer">Open menu</string>
     <string name="menu">Menu</string>
     <string name="url_hint">Search or type site address</string>

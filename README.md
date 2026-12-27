@@ -1,5 +1,9 @@
 # 🖥️ Desktop Ultra
 
+![SiDi Digital](app/src/main/res/drawable/logo_brand.png)
+
+**Developer:** [SiDi Digital](https://sidi.digital)
+
 **Desktop Ultra** is an Android browser built for **WordPress development from a phone**.
 It forces **desktop mode**, runs in **immersive full-screen** (no status / navigation bars),
 and puts every WordPress admin screen one tap away.
@@ -113,6 +117,10 @@ Combined with `useWideViewPort(true)` + `loadWithOverviewMode(true)`, the deskto
 dashboard fits the phone and all admin tools become available.
 
 ---
+
+## 👤 Developer
+
+Built by **[SiDi Digital](https://sidi.digital)** — a web & WordPress development studio.
 
 ## 📜 License
 

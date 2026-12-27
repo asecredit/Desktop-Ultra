@@ -20,6 +20,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -558,10 +559,15 @@ HOW DESKTOP ULTRA SOLVES EACH:
 Long-press a tab chip to close it. Tap the screen to show/hide the controls.
 """.trimIndent()
 
+        val view = layoutInflater.inflate(R.layout.about_dialog, null)
+        view.findViewById<TextView>(R.id.about_text).text = msg
         AlertDialog.Builder(this)
             .setTitle(R.string.about_title)
-            .setMessage(msg)
-            .setPositiveButton(android.R.string.ok, null)
+            .setView(view)
+            .setPositiveButton(R.string.visit_site) { _, _ ->
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://sidi.digital")))
+            }
+            .setNegativeButton(android.R.string.ok, null)
             .show()
     }
 
