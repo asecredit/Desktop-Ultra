@@ -3,11 +3,15 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
-// A release signing key is created by CI (see .github/workflows/build.yml) and
-// cached between runs, so every published APK has the same signature and can be
-// installed as an update. Without a key we fall back to the debug signature.
-def keystoreFile = rootProject.file('keystore/release.jks')
+// The release signing key lives in the repository (keystore/release.p12) so that
+// every published APK has the same signature and installs as an update over the
+// previous version. Passwords are the defaults below unless overridden by env.
+def keystoreFile = rootProject.file('keystore/release.p12')
+if (!keystoreFile.exists()) {
+    keystoreFile = rootProject.file('keystore/release.jks')
+}
 def hasKeystore = keystoreFile.exists()
+def keystoreType = keystoreFile.name.endsWith('.p12') ? 'PKCS12' : 'JKS'
 
 android {
     namespace 'com.desktopultra.app'
@@ -17,14 +21,15 @@ android {
         applicationId "com.desktopultra.app"
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName "1.2.0"
+        versionCode 4
+        versionName "2.0.0"
     }
 
     signingConfigs {
         release {
             if (hasKeystore) {
                 storeFile keystoreFile
+                storeType keystoreType
                 storePassword System.getenv("DU_STORE_PASSWORD") ?: "desktopultra"
                 keyAlias System.getenv("DU_KEY_ALIAS") ?: "desktopultra"
                 keyPassword System.getenv("DU_KEY_PASSWORD") ?: "desktopultra"
@@ -75,4 +80,6 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'androidx.viewpager2:viewpager2:1.1.0'
     implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.webkit:webkit:1.10.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
 }

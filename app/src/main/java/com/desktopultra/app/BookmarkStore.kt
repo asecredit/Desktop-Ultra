@@ -19,18 +19,34 @@ object BookmarkStore {
 
     fun all(): List<Bookmark> {
         val json = sp.getString("list", "[]") ?: "[]"
-        val arr = JSONArray(json)
-        val out = mutableListOf<Bookmark>()
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            out.add(Bookmark(o.getString("title"), o.getString("url")))
+        val out = ArrayList<Bookmark>()
+        try {
+            val arr = JSONArray(json)
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                out.add(Bookmark(o.optString("title", ""), o.optString("url", "")))
+            }
+        } catch (t: Throwable) {
         }
         return out
     }
 
+    fun exists(url: String?): Boolean {
+        if (url.isNullOrEmpty()) return false
+        return all().any { it.url == url }
+    }
+
     fun add(b: Bookmark) {
         val list = all().toMutableList()
-        if (list.none { it.url == b.url }) list.add(b)
+        if (list.none { it.url == b.url }) list.add(0, b)
+        save(list)
+    }
+
+    fun rename(url: String, title: String) {
+        val list = all().toMutableList()
+        val idx = list.indexOfFirst { it.url == url }
+        if (idx < 0) return
+        list[idx] = Bookmark(title, url)
         save(list)
     }
 
@@ -38,11 +54,19 @@ object BookmarkStore {
         save(all().filter { it.url != url })
     }
 
+    fun toggle(title: String, url: String): Boolean {
+        return if (exists(url)) {
+            remove(url)
+            false
+        } else {
+            add(Bookmark(title, url))
+            true
+        }
+    }
+
     private fun save(list: List<Bookmark>) {
         val arr = JSONArray()
-        list.forEach { b ->
-            arr.put(JSONObject().put("title", b.title).put("url", b.url))
-        }
+        list.forEach { b -> arr.put(JSONObject().put("title", b.title).put("url", b.url)) }
         sp.edit { putString("list", arr.toString()) }
     }
 }

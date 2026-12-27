@@ -49,25 +49,6 @@ jobs:
           ls "$SDK/platforms" || true
           ls "$SDK/build-tools" || true
 
-      - name: Restore signing key
-        uses: actions/cache@v4
-        with:
-          path: keystore
-          key: desktop-ultra-signing-v1
-
-      - name: Create signing key when missing
-        run: |
-          mkdir -p keystore
-          if [ ! -f keystore/release.jks ]; then
-            keytool -genkeypair -v \
-              -keystore keystore/release.jks \
-              -storetype JKS \
-              -alias desktopultra \
-              -keyalg RSA -keysize 2048 -validity 10950 \
-              -storepass desktopultra -keypass desktopultra \
-              -dname "CN=Desktop Ultra, OU=SiDi Digital, O=SiDi Digital, L=Dhaka, C=BD"
-          fi
-
       - name: Cache Gradle
         uses: actions/cache@v4
         with:
@@ -158,7 +139,6 @@ jobs:
             dist/*.apk
             build.log
             verify.txt
-            keystore/release.jks
           if-no-files-found: warn
           retention-days: 30
 

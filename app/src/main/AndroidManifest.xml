@@ -103,6 +103,22 @@
             android:name=".RestActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".HistoryActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".BookmarksActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".DownloadsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+
         <!-- Needed by the camera capture flow of <input type="file" capture>. -->
         <provider
             android:name="androidx.core.content.FileProvider"
