@@ -1,4 +1,4 @@
-# 🖥️ Desktop Ultra 3.2 — No. 6 · Pro Mastermind
+# 🖥️ Desktop Ultra 3.3 — No. 6 · Pro Mastermind
 
 **Android-এর জন্য ডেস্কটপ-ক্লাস ব্রাউজার** — সাথে WordPress ডেভেলপমেন্টের সব টুল।
 তৈরি করেছে **[SiDi Digital](https://sidi.digital)**।
@@ -12,7 +12,7 @@
 | কী | লিংক |
 |---|------|
 | **সরাসরি APK (সবসময় নতুন)** | **[⬇ DesktopUltra-latest.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-latest.apk)** |
-| ভার্সন-পিন করা (3.2.0) | [DesktopUltra-3.2.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-3.2.0.apk) |
+| ভার্সন-পিন করা (3.3.0) | [DesktopUltra-3.3.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-3.3.0.apk) |
 | রিলিজ পেজ (ভেরিফিকেশন সহ) | https://github.com/asecredit/Desktop-Ultra/releases/latest |
 
 **ইনস্টল করার নিয়ম**
@@ -25,6 +25,39 @@
 
 > ⚠️ আগের **1.2.0** ভার্সন ইনস্টল করা থাকলে একবার আনইনস্টল করে নিন (সাইনিং কি বদলেছে)।
 > **2.0.0 → 3.1.0** — সব একই কি-তে সাইন হয়, তাই সরাসরি ইনস্টল/আপডেট হবে।
+
+---
+
+## 🤖 3.3 — DU-Bot (ক্যারেক্টার + ইমোশন) · Agent Lab (MCP) · বুকমার্ক টুলস
+
+### 🐣 DU-Bot — অ্যানিমেশন বদলে ক্যারেক্টার
+পুরোনো লোগো + ঘোরানো রিং বাদ। এখন **DU-Bot** নামের ক্যারেক্টার (ক্যানভাসে আঁকা ভেক্টর, `MascotView`), যার **৬টি ইমোশন**:
+
+| ইমোশন | কোথায় | কী করে |
+|---|---|---|
+| **SURPRISED** | স্প্ল্যাশ শুরু | চোখ বড় গোল, মুখ গোল — "উঠে বসা" |
+| **HAPPY** | স্প্ল্যাশ ০.৫ সেকেন্ড পর, পেজ লোড সফল | চোখ বাঁকা হাসি-আর্ক, গাল লাল, ছোট লাফ |
+| **IDLE** | সাধারণ অবস্থা | ধীরে দোলে, প্রতি ~৩ সেকেন্ডে চোখ পিটপিট করে |
+| **LOADING** | ফুল-স্ক্রিন লোডিং | চোখ ডানে-বাঁয়ে স্ক্যান, মাথার চারপাশে ৩টি ডট ঘোরে |
+| **THINKING** | রিজার্ভ (ভাবার ভঙ্গি) | এক চোখ চিমটি, মাথার পাশে থট-বাবল |
+| **ERROR** | পেজ লোড ফেল | চোখে ✕, মুখ বাঁকা — সাথে "Page could not be loaded" |
+
+সবই `ValueAnimator`-এ লাইভ আঁকা — কোনো PNG/GIF নয়, যেকোনো সাইজে ঝকঝকে।
+
+### 🧪 Agent Lab — MCP সার্ভার অ্যাক্সেস + ফুল ফ্রি এজেন্ট কনফিগার
+drawer → **Agent Lab · MCP & configs** (৪২টি এন্ট্রি, ৪টি সেকশন):
+1. **MCP servers (ফ্রি, ওপেন সোর্স)** — filesystem, git, fetch, memory, sequential-thinking, sqlite, brave-search, puppeteer, github, notion, postgres + রেজিস্ট্রি (Smithery, awesome-mcp-servers)। প্রতিটির **এক্সাক্ট কমান্ড** (long-press = কপি)।
+2. **ফ্রি এজেন্টে MCP কানেক্ট** — Claude Desktop, Cline (VS Code), Cursor, Windsurf, VS Code Copilot, Continue.dev, n8n, Dify, OpenHands, Ollama — প্রতিটির **কনফিগ পাথ + JSON** (tap = ডকস, long-press = কপি)।
+3. **Zero-cost স্ট্যাক** — Ollama+Continue (অফলাইন), Cline+ফ্রি 키, n8n সেলফ-হোস্ট, Dify sandbox, Langflow, Flowise, AgentGPT, Manus, Groq/OpenRouter/Gemini ফ্রি কী।
+4. **Guides** — MCP spec, quickstart, Anthropic ব্লগ, prompt guide, OpenAI function calling, LangChain MCP adapter।
+
+### 📦 GitHub রিপো (ট্রেনিং + মেকিং)
+- **Training repos (১৫)**: freeCodeCamp, Odin Project, CS50, Full Stack Open, Developer Roadmaps, llm-course, LLMs-from-scratch, generative-ai-for-beginners, nanoGPT, fast.ai, ML-for-beginners, Awesome-LLM …
+- **Start & ship repos (১৮)**: new repo, choosealicense, gitignore, README template, conventional commits, Actions starters, Pages, WordPress plugin/theme/block boilerplates, Next.js/Vite/Tailwind, MCP servers।
+- `CATALOG_VERSION` বাড়ানো হয়েছে — পুরোনো ইনস্টলে নতুন ক্যাটাগরি **অটো-বুকমার্ক** হবে। New Tab-এ আলাদা **GitHub repos** টাইল সেকশন।
+
+### 🔖 বুকমার্ক সেটিংস
+Settings-এ নতুন ৪টি অপশন: **sort A→Z**, **remove duplicates**, **export / share JSON**, **delete all** (confirmation সহ)। মোট লাইব্রেরি: ১২২ web-dev + ২২৮ AI + ৪২ Agent Lab।
 
 ---
 

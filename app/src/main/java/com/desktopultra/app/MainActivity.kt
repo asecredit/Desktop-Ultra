@@ -103,8 +103,6 @@ class MainActivity : AppCompatActivity() {
 
     // Full-screen loading animation (Pro Mastermind 3.0).
     private var overlayShown = false
-    private var overlayRing: ObjectAnimator? = null
-    private var overlayBeat: ObjectAnimator? = null
     private val overlayRunnable = Runnable { showLoadingOverlay() }
 
     /** Rotates the small logo in the toolbar while a page is loading. */
@@ -123,6 +121,7 @@ class MainActivity : AppCompatActivity() {
     private val REQ_SETTINGS = 9005
     private val REQ_WEBTOOLS = 9006
     private val REQ_OMNIBOX = 9007
+    private val REQ_AGENT_LAB = 9008
 
     /** The chosen logo, embedded into the new-tab page as a data URI. */
     private val logoDataUri: String by lazy {
@@ -157,13 +156,17 @@ class MainActivity : AppCompatActivity() {
         // bookmarks written on the main thread used to freeze the first frame,
         // which made "new tab" / "switch tab" / "type" feel broken.
         if (!Prefs.devToolsSeeded || !Prefs.aiToolsSeeded ||
-            Prefs.aiToolsVersion < AiTools.CATALOG_VERSION
+            Prefs.aiToolsVersion < AiTools.CATALOG_VERSION ||
+            Prefs.devToolsVersion < DevTools.CATALOG_VERSION
         ) {
             Thread {
                 try {
-                    if (!Prefs.devToolsSeeded) {
+                    if (!Prefs.devToolsSeeded ||
+                        Prefs.devToolsVersion < DevTools.CATALOG_VERSION
+                    ) {
                         DevTools.seedBookmarks()
                         Prefs.devToolsSeeded = true
+                        Prefs.devToolsVersion = DevTools.CATALOG_VERSION
                     }
                     if (!Prefs.aiToolsSeeded ||
                         Prefs.aiToolsVersion < AiTools.CATALOG_VERSION
@@ -340,7 +343,7 @@ class MainActivity : AppCompatActivity() {
                 if (!onNewTab) handler.postDelayed(overlayRunnable, 550)
             } else {
                 handler.removeCallbacks(overlayRunnable)
-                hideLoadingOverlay()
+                hideLoadingOverlay(true)
             }
         } catch (t: Throwable) {
         }
@@ -356,42 +359,34 @@ class MainActivity : AppCompatActivity() {
         } ?: ""
         binding.loadingText.text = if (label.isBlank()) getString(R.string.loading_page) else label
         binding.loadingPercent.text = "0%"
+        binding.loadingMascot.emotion = MascotView.Emotion.LOADING
         binding.loadingOverlay.visibility = View.VISIBLE
         binding.loadingOverlay.alpha = 0f
         binding.loadingOverlay.animate().alpha(1f).setDuration(220).start()
-        startOverlayAnimations()
     }
 
-    private fun hideLoadingOverlay() {
+    /** The mascot goes sad and explains the failure, then the overlay fades. */
+    private fun showErrorOverlay(message: String) {
+        if (!this::binding.isInitialized || isFinishing) return
+        handler.removeCallbacks(overlayRunnable)
+        overlayShown = true
+        binding.loadingMascot.emotion = MascotView.Emotion.ERROR
+        binding.loadingText.text = message
+        binding.loadingPercent.text = getString(R.string.error_try_again)
+        binding.loadingOverlay.alpha = 1f
+        binding.loadingOverlay.visibility = View.VISIBLE
+        handler.postDelayed({ hideLoadingOverlay(false) }, 2400)
+    }
+
+    private fun hideLoadingOverlay(happy: Boolean = false) {
         if (!this::binding.isInitialized || !overlayShown) return
         overlayShown = false
-        overlayRing?.cancel()
-        overlayBeat?.cancel()
+        if (happy) binding.loadingMascot.emotion = MascotView.Emotion.HAPPY
         binding.loadingOverlay.animate().alpha(0f).setDuration(180).withEndAction {
             if (!overlayShown) binding.loadingOverlay.visibility = View.GONE
         }.start()
     }
 
-    private fun startOverlayAnimations() {
-        try {
-            overlayRing = ObjectAnimator.ofFloat(binding.loadingRing, View.ROTATION, 0f, 360f).apply {
-                duration = 2600
-                repeatCount = ValueAnimator.INFINITE
-                interpolator = LinearInterpolator()
-                start()
-            }
-            val scaleX = PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.07f, 1f)
-            val scaleY = PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.07f, 1f)
-            overlayBeat = ObjectAnimator
-                .ofPropertyValuesHolder(binding.loadingLogoBig, scaleX, scaleY)
-                .apply {
-                    duration = 2200
-                    repeatCount = ValueAnimator.INFINITE
-                    start()
-                }
-        } catch (t: Throwable) {
-        }
-    }
 
     private fun submitOmnibox(input: String) {
         val url = resolveInput(input)
@@ -504,6 +499,7 @@ class MainActivity : AppCompatActivity() {
                 startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS, WebToolsActivity.CATALOG_WEB)
             R.id.nav_ai_tools ->
                 startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS, WebToolsActivity.CATALOG_AI)
+            R.id.nav_agent_lab -> startForResult(AgentLabActivity::class.java, REQ_AGENT_LAB)
 
             R.id.nav_find -> showFindBar()
             R.id.nav_reader -> readerMode()
@@ -699,6 +695,7 @@ class MainActivity : AppCompatActivity() {
                 startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS, WebToolsActivity.CATALOG_WEB)
             Constants.AI_TOOLS_URL ->
                 startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS, WebToolsActivity.CATALOG_AI)
+            Constants.AGENTLAB_URL -> startForResult(AgentLabActivity::class.java, REQ_AGENT_LAB)
             Constants.NEW_TAB_URL -> activeTab()?.let { loadNewTabPage(it) }
         }
     }
@@ -1384,6 +1381,7 @@ class MainActivity : AppCompatActivity() {
                 binding.progressBar.visibility = View.GONE
                 binding.swipeRefresh.isRefreshing = false
                 setLoading(false)
+                showErrorOverlay(getString(R.string.load_failed))
             }
         }
     }
@@ -1600,7 +1598,7 @@ class MainActivity : AppCompatActivity() {
                     navigateActive(url)
                 }
             }
-            REQ_HISTORY, REQ_BOOKMARKS, REQ_DOWNLOADS, REQ_WEBTOOLS -> {
+            REQ_HISTORY, REQ_BOOKMARKS, REQ_DOWNLOADS, REQ_WEBTOOLS, REQ_AGENT_LAB -> {
                 val url = data?.getStringExtra("open_url")
                 if (resultCode == android.app.Activity.RESULT_OK && !url.isNullOrBlank()) navigateActive(url)
             }

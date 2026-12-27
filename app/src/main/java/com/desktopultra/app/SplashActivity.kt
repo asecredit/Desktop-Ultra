@@ -1,15 +1,12 @@
 package com.desktopultra.app
 
 import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.LinearInterpolator
-import android.view.animation.OvershootInterpolator
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
@@ -17,15 +14,16 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 /**
- * Creative animated launch screen.
+ * Animated launch screen, 2027 edition.
  *
- * Timeline (ms):
- *   0    halo fades in and starts breathing
- *   120  the logo mark springs in (fade + overshoot scale) and keeps a slow pulse
- *   200  the neon ring fades in and starts rotating
- *   420  "DESKTOP ULTRA" slides up with wide letter-spacing
- *   560  tagline fades in
- *   1700 forward to the lock screen / browser
+ * The old logo + rotating ring is replaced by **DU-Bot**, the app mascot, who
+ * wakes up, looks surprised, smiles at you and then hands over to the browser.
+ *
+ *   0 ms    halo fades in, bot pops in (surprised)
+ *   520 ms  bot relaxes into a happy smile, cheeks blush, it hops
+ *   700 ms  "DESKTOP ULTRA" slides up with wide letter-spacing
+ *   860 ms  tagline fades in
+ *   1750 ms forward to the lock screen / browser
  */
 class SplashActivity : AppCompatActivity() {
 
@@ -43,8 +41,7 @@ class SplashActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash)
 
         val halo = findViewById<View>(R.id.splash_halo)
-        val ring = findViewById<View>(R.id.splash_ring)
-        val logo = findViewById<View>(R.id.splash_logo)
+        val mascot = findViewById<MascotView>(R.id.splash_mascot)
         val title = findViewById<TextView>(R.id.splash_title)
         val subtitle = findViewById<View>(R.id.splash_subtitle)
         val progress = findViewById<View>(R.id.splash_progress)
@@ -54,14 +51,10 @@ class SplashActivity : AppCompatActivity() {
         halo.scaleX = 0.7f
         halo.scaleY = 0.7f
 
-        ring.alpha = 0f
-        ring.scaleX = 0.72f
-        ring.scaleY = 0.72f
-
-        logo.alpha = 0f
-        logo.scaleX = 0.55f
-        logo.scaleY = 0.55f
-        logo.rotation = -12f
+        mascot.alpha = 0f
+        mascot.scaleX = 0.5f
+        mascot.scaleY = 0.5f
+        mascot.emotion = MascotView.Emotion.SURPRISED
 
         title.alpha = 0f
         title.translationY = 26f
@@ -69,10 +62,9 @@ class SplashActivity : AppCompatActivity() {
 
         subtitle.alpha = 0f
         subtitle.translationY = 12f
-
         progress.alpha = 0f
 
-        // --- halo: fade + breathe -----------------------------------------
+        // --- halo ----------------------------------------------------------
         halo.animate()
             .alpha(1f)
             .scaleX(1f)
@@ -82,45 +74,28 @@ class SplashActivity : AppCompatActivity() {
             .withEndAction { breathe(halo) }
             .start()
 
-        // --- ring: fade in then rotate forever ----------------------------
-        ring.animate()
+        // --- the character wakes up ---------------------------------------
+        mascot.animate()
             .alpha(1f)
             .scaleX(1f)
             .scaleY(1f)
-            .setStartDelay(200)
-            .setDuration(700)
+            .setDuration(620)
             .setInterpolator(DecelerateInterpolator())
             .start()
 
-        ObjectAnimator.ofFloat(ring, View.ROTATION, 0f, 360f).apply {
-            duration = 3400
-            repeatCount = ValueAnimator.INFINITE
-            interpolator = LinearInterpolator()
-            start()
-        }
-
-        // --- logo: spring in, then a slow heartbeat ------------------------
-        logo.animate()
-            .alpha(1f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .rotation(0f)
-            .setStartDelay(120)
-            .setDuration(720)
-            .setInterpolator(OvershootInterpolator(1.5f))
-            .withEndAction { heartbeat(logo) }
-            .start()
+        mascot.postDelayed({ mascot.emotion = MascotView.Emotion.HAPPY }, 520)
+        mascot.postDelayed({ mascot.emotion = MascotView.Emotion.IDLE }, 1500)
 
         // --- wordmark + tagline -------------------------------------------
         title.animate()
             .alpha(1f)
             .translationY(0f)
-            .setStartDelay(420)
+            .setStartDelay(700)
             .setDuration(560)
             .setInterpolator(DecelerateInterpolator())
             .start()
         ObjectAnimator.ofFloat(title, "letterSpacing", 0.6f, 0.26f).apply {
-            startDelay = 420
+            startDelay = 700
             duration = 700
             start()
         }
@@ -128,16 +103,16 @@ class SplashActivity : AppCompatActivity() {
         subtitle.animate()
             .alpha(1f)
             .translationY(0f)
-            .setStartDelay(580)
+            .setStartDelay(860)
             .setDuration(520)
             .start()
 
-        progress.animate().alpha(1f).setStartDelay(700).setDuration(300).start()
+        progress.animate().alpha(1f).setStartDelay(900).setDuration(300).start()
 
         handler.postDelayed({ goNext() }, 1750)
     }
 
-    /** Slow scale pulse, so the mark keeps living while the app starts. */
+    /** Slow scale pulse on the halo so the scene keeps breathing. */
     private fun breathe(view: View) {
         view.animate()
             .scaleX(1.14f)
@@ -152,22 +127,6 @@ class SplashActivity : AppCompatActivity() {
                     .alpha(1f)
                     .setDuration(1500)
                     .withEndAction { breathe(view) }
-                    .start()
-            }
-            .start()
-    }
-
-    private fun heartbeat(view: View) {
-        view.animate()
-            .scaleX(1.05f)
-            .scaleY(1.05f)
-            .setDuration(720)
-            .withEndAction {
-                view.animate()
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .setDuration(720)
-                    .withEndAction { heartbeat(view) }
                     .start()
             }
             .start()

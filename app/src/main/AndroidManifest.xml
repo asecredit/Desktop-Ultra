@@ -101,6 +101,11 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".AgentLabActivity"
+            android:exported="false"
+            android:theme="@style/Theme.DesktopUltra" />
+
+        <activity
             android:name=".OmniboxActivity"
             android:exported="false"
             android:theme="@style/Theme.DesktopUltra"

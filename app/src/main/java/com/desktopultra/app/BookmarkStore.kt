@@ -53,6 +53,39 @@ object BookmarkStore {
         save(list)
     }
 
+    /** Alphabetical order, keeps titles and urls together. */
+    fun sortAlphabetically(): Int {
+        val list = all()
+        val sorted = list.sortedBy { (it.title.ifBlank { it.url }).lowercase() }
+        save(sorted)
+        return sorted.size
+    }
+
+    /** Removes repeated URLs (keeps the first occurrence). */
+    fun dedupe(): Int {
+        val seen = HashSet<String>()
+        val clean = all().filter { it.url.isNotBlank() && seen.add(it.url) }
+        save(clean)
+        return clean.size
+    }
+
+    /** Wipes the whole bookmark list. */
+    fun clear() {
+        save(emptyList())
+    }
+
+    /** JSON snapshot — used by the export / share action. */
+    fun exportJson(): String {
+        val arr = org.json.JSONArray()
+        all().forEach { bookmark ->
+            val o = JSONObject()
+            o.put("title", bookmark.title)
+            o.put("url", bookmark.url)
+            arr.put(o)
+        }
+        return arr.toString(2)
+    }
+
     fun rename(url: String, title: String) {
         val list = all().toMutableList()
         val idx = list.indexOfFirst { it.url == url }

@@ -19,6 +19,8 @@
             android:title="Web dev tools" />
         <item android:id="@+id/nav_ai_tools" android:icon="@android:drawable/ic_menu_myplaces"
             android:title="AI tools &amp; agents" />
+        <item android:id="@+id/nav_agent_lab" android:icon="@android:drawable/ic_menu_manage"
+            android:title="Agent Lab · MCP &amp; configs" />
     </group>
 
     <!-- Page actions -->

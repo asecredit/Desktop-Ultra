@@ -123,6 +123,45 @@ object DevTools {
             DevTool("MXToolbox", "https://mxtoolbox.com")
         ),
 
+        "GitHub · training repos" to listOf(
+            DevTool("freeCodeCamp", "https://github.com/freeCodeCamp/freeCodeCamp"),
+            DevTool("The Odin Project", "https://github.com/TheOdinProject/curriculum"),
+            DevTool("CS50 (Harvard)", "https://github.com/cs50"),
+            DevTool("Full Stack Open", "https://github.com/fullstack-hy2020/fullstack-hy2020.github.io"),
+            DevTool("Developer Roadmaps", "https://github.com/kamranahmedse/developer-roadmap"),
+            DevTool("free-programming-books", "https://github.com/EbookFoundation/free-programming-books"),
+            DevTool("system-design-primer", "https://github.com/donnemartin/system-design-primer"),
+            DevTool("Python-100-Days", "https://github.com/jackfrued/Python-100-Days"),
+            DevTool("LLM course (mlabonne)", "https://github.com/mlabonne/llm-course"),
+            DevTool("LLMs from scratch", "https://github.com/rasbt/LLMs-from-scratch"),
+            DevTool("Generative AI for beginners", "https://github.com/microsoft/generative-ai-for-beginners"),
+            DevTool("nanoGPT (Karpathy)", "https://github.com/karpathy/nanoGPT"),
+            DevTool("fast.ai book", "https://github.com/fastai/fastbook"),
+            DevTool("ML for Beginners", "https://github.com/microsoft/ML-For-Beginners"),
+            DevTool("Awesome LLM", "https://github.com/Hannibal046/Awesome-LLM")
+        ),
+
+        "GitHub · start & ship a project" to listOf(
+            DevTool("Create a new repository", "https://github.com/new"),
+            DevTool("Choose a license", "https://choosealicense.com"),
+            DevTool("gitignore templates", "https://github.com/github/gitignore"),
+            DevTool("README template", "https://github.com/othneildrew/Best-README-Template"),
+            DevTool("Conventional Commits", "https://www.conventionalcommits.org"),
+            DevTool("Actions starter workflows", "https://github.com/actions/starter-workflows"),
+            DevTool("GitHub Pages", "https://pages.github.com"),
+            DevTool("first-contributions", "https://github.com/firstcontributions/first-contributions"),
+            DevTool("Open Source Guides", "https://opensource.guide"),
+            DevTool("WP plugin boilerplate", "https://github.com/WordPress/plugin-boilerplate"),
+            DevTool("WP theme test data", "https://github.com/WordPress/theme-test-data"),
+            DevTool("WP create-block", "https://github.com/WordPress/create-block"),
+            DevTool("WooCommerce", "https://github.com/woocommerce/woocommerce"),
+            DevTool("Next.js examples", "https://github.com/vercel/next.js/tree/canary/examples"),
+            DevTool("Vite templates", "https://github.com/vitejs/vite/tree/main/packages/create-vite"),
+            DevTool("Tailwind CSS", "https://github.com/tailwindlabs/tailwindcss"),
+            DevTool("MCP servers repo", "https://github.com/modelcontextprotocol/servers"),
+            DevTool("Awesome MCP servers", "https://github.com/punkpeye/awesome-mcp-servers")
+        ),
+
         "Learning" to listOf(
             DevTool("freeCodeCamp", "https://www.freecodecamp.org"),
             DevTool("roadmap.sh", "https://roadmap.sh"),
@@ -132,6 +171,9 @@ object DevTools {
             DevTool("Smashing Magazine", "https://www.smashingmagazine.com")
         )
     )
+
+    /** Bump when new categories are added so existing installs re-seed them. */
+    const val CATALOG_VERSION = 2
 
     fun all(): List<DevTool> = categories.flatMap { it.second }
 

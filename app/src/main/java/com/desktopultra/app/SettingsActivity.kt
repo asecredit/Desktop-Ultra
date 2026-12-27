@@ -105,6 +105,48 @@ class SettingsActivity : AppCompatActivity() {
             build()
         }
         add("Home page: " + Prefs.homeUrl) { homeDialog() }
+        add("Bookmarks: " + BookmarkStore.all().size + " saved · sort A→Z") {
+            val n = BookmarkStore.sortAlphabetically()
+            android.widget.Toast
+                .makeText(this, n.toString() + " bookmarks sorted", android.widget.Toast.LENGTH_SHORT)
+                .show()
+            build()
+        }
+        add("Bookmarks: remove duplicates") {
+            val n = BookmarkStore.dedupe()
+            android.widget.Toast
+                .makeText(this, n.toString() + " unique bookmarks kept", android.widget.Toast.LENGTH_SHORT)
+                .show()
+            build()
+        }
+        add("Bookmarks: export / share JSON") {
+            try {
+                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_SUBJECT, "Desktop Ultra bookmarks")
+                    putExtra(android.content.Intent.EXTRA_TEXT, BookmarkStore.exportJson())
+                }
+                startActivity(android.content.Intent.createChooser(intent, "Export bookmarks"))
+            } catch (t: Throwable) {
+                android.widget.Toast
+                    .makeText(this, "Export failed", android.widget.Toast.LENGTH_SHORT)
+                    .show()
+            }
+        }
+        add("Bookmarks: delete all") {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Delete all bookmarks?")
+                .setMessage(BookmarkStore.all().size.toString() + " bookmarks will be removed.")
+                .setPositiveButton("Delete") { _, _ ->
+                    BookmarkStore.clear()
+                    android.widget.Toast
+                        .makeText(this, "Bookmarks cleared", android.widget.Toast.LENGTH_SHORT)
+                        .show()
+                    build()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
         add("Clear browsing data") { clearDataDialog() }
         add("Permissions") { permissionsDialog() }
         add("About Desktop Ultra") { aboutDialog() }

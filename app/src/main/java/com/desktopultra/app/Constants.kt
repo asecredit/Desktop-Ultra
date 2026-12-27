@@ -19,6 +19,7 @@ object Constants {
     const val SETTINGS_URL = "desktopultra://settings"
     const val WEBTOOLS_URL = "desktopultra://webtools"
     const val AI_TOOLS_URL = "desktopultra://aitools"
+    const val AGENTLAB_URL = "desktopultra://agentlab"
 
     /** Desktop Chrome UA — no "Android" / "Mobile" tokens. */
     const val DESKTOP_UA =

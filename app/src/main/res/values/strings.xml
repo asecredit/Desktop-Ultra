@@ -86,4 +86,6 @@
     <string name="version_label">v3.1 · No. 6 · 2027</string>
     <string name="desktop_locked">Desktop mode is locked ON — every site opens in its web (desktop) version</string>
     <string name="desktop_row">Desktop mode: LOCKED ON (web version always)</string>
+    <string name="load_failed">Page could not be loaded</string>
+    <string name="error_try_again">Tap the address bar to try again</string>
 </resources>

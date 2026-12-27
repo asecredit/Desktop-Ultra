@@ -56,6 +56,7 @@ object NewTabPage {
         // --- quick actions ---
         sb.append("<div class=\"row actions\">")
         sb.append(action("AI tools", Constants.AI_TOOLS_URL))
+        sb.append(action("Agent Lab (MCP)", Constants.AGENTLAB_URL))
         sb.append(action("Web dev tools", Constants.WEBTOOLS_URL))
         sb.append(action("Bookmarks", Constants.BOOKMARKS_URL))
         sb.append(action("History", Constants.HISTORY_URL))
@@ -91,6 +92,13 @@ object NewTabPage {
 
         sb.append("<div class=\"title\">Free AI agents</div><div class=\"row grid\">")
         FREE_AI_AGENTS.forEachIndexed { i, entry ->
+            sb.append(tile(entry.first, entry.second, i))
+        }
+        sb.append("</div>")
+
+        // --- GitHub repos worth starring ---
+        sb.append("<div class=\"title\">GitHub repos</div><div class=\"row grid\">")
+        GITHUB_REPOS.forEachIndexed { i, entry ->
             sb.append(tile(entry.first, entry.second, i))
         }
         sb.append("</div>")
@@ -165,6 +173,22 @@ object NewTabPage {
         "Google Vids" to "https://vids.google.com",
         "HeyGen" to "https://www.heygen.com",
         "Meta AI" to "https://www.meta.ai"
+    )
+
+    /** Repositories for learning, building and training. */
+    private val GITHUB_REPOS = listOf(
+        "freeCodeCamp" to "https://github.com/freeCodeCamp/freeCodeCamp",
+        "Developer Roadmaps" to "https://github.com/kamranahmedse/developer-roadmap",
+        "LLM course" to "https://github.com/mlabonne/llm-course",
+        "LLMs from scratch" to "https://github.com/rasbt/LLMs-from-scratch",
+        "Generative AI 4 all" to "https://github.com/microsoft/generative-ai-for-beginners",
+        "nanoGPT" to "https://github.com/karpathy/nanoGPT",
+        "MCP servers" to "https://github.com/modelcontextprotocol/servers",
+        "Awesome MCP" to "https://github.com/punkpeye/awesome-mcp-servers",
+        "System design" to "https://github.com/donnemartin/system-design-primer",
+        "Create a repo" to "https://github.com/new",
+        "Choose a license" to "https://choosealicense.com",
+        "Actions starters" to "https://github.com/actions/starter-workflows"
     )
 
     /** Free AI agents / automation platforms. */

@@ -128,6 +128,11 @@ object Prefs {
         get() = sp.getBoolean(KEY_LOADING_NOTIF, true)
         set(v) = sp.edit { putBoolean(KEY_LOADING_NOTIF, v) }
 
+    /** Version of the seeded web-dev library (see [DevTools.CATALOG_VERSION]). */
+    var devToolsVersion: Int
+        get() = sp.getInt(KEY_DEV_VERSION, 0)
+        set(v) = sp.edit { putInt(KEY_DEV_VERSION, v) }
+
     /** Version of the seeded AI library (see [AiTools.CATALOG_VERSION]). */
     var aiToolsVersion: Int
         get() = sp.getInt(KEY_AI_VERSION, 0)
@@ -194,5 +199,6 @@ object Prefs {
     private const val KEY_DEV_SEEDED = "dev_tools_seeded"
     private const val KEY_AI_SEEDED = "ai_tools_seeded"
     private const val KEY_AI_VERSION = "ai_tools_version"
+    private const val KEY_DEV_VERSION = "dev_tools_version"
     private const val KEY_LOADING_NOTIF = "loading_notification"
 }
