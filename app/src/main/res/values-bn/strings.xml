@@ -79,4 +79,6 @@
     <string name="tabs">ট্যাব</string>
     <string name="loading_page">পেজ লোড হচ্ছে…</string>
     <string name="version_label">v3.1 · No. 6 · ২০২৭</string>
+    <string name="desktop_locked">ডেস্কটপ মোড লক করা — প্রতিটি সাইট সবসময় ওয়েব (ডেস্কটপ) ভার্সনে খুলবে</string>
+    <string name="desktop_row">ডেস্কটপ মোড: লকড ON (সবসময় ওয়েব ভার্সন)</string>
 </resources>

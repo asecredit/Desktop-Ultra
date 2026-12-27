@@ -1,4 +1,4 @@
-# 🖥️ Desktop Ultra 3.1 — No. 6 · Pro Mastermind
+# 🖥️ Desktop Ultra 3.2 — No. 6 · Pro Mastermind
 
 **Android-এর জন্য ডেস্কটপ-ক্লাস ব্রাউজার** — সাথে WordPress ডেভেলপমেন্টের সব টুল।
 তৈরি করেছে **[SiDi Digital](https://sidi.digital)**।
@@ -12,7 +12,7 @@
 | কী | লিংক |
 |---|------|
 | **সরাসরি APK (সবসময় নতুন)** | **[⬇ DesktopUltra-latest.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-latest.apk)** |
-| ভার্সন-পিন করা (3.1.0) | [DesktopUltra-3.1.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-3.1.0.apk) |
+| ভার্সন-পিন করা (3.2.0) | [DesktopUltra-3.2.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-3.2.0.apk) |
 | রিলিজ পেজ (ভেরিফিকেশন সহ) | https://github.com/asecredit/Desktop-Ultra/releases/latest |
 
 **ইনস্টল করার নিয়ম**
@@ -25,6 +25,21 @@
 
 > ⚠️ আগের **1.2.0** ভার্সন ইনস্টল করা থাকলে একবার আনইনস্টল করে নিন (সাইনিং কি বদলেছে)।
 > **2.0.0 → 3.1.0** — সব একই কি-তে সাইন হয়, তাই সরাসরি ইনস্টল/আপডেট হবে।
+
+---
+
+## 🖥️ 3.2 — ডেস্কটপ-অনলি (মোবাইল সাইট ব্লক) + ফ্রি AI শর্টকাট
+
+| কী | বিস্তারিত |
+|---|---|
+| **🔒 ডেস্কটপ মোড লক** | সেটিংসে আর OFF করা যায় না — `Desktop mode: LOCKED ON`. মোবাইল মোড কোডপথ বন্ধ |
+| **🚫 মোবাইল সাইট ব্লক** | তিন স্তরে: (১) UA সবসময় ডেস্কটপ (মোবাইল UA প্রিসেট বাদ), (২) `m.` `mobile.` `wap.` `touch.` `*.mobi` হোস্ট স্বয়ংক্রিয়ভাবে ডেস্কটপে রিরাইট, (৩) লোডের পর `viewport` 1280px-এ ফোর্স করা হয় — জবাবদিহি: `DesktopOnly.kt` |
+| **↩️ রিডাইরেক্ট ধরা** | কোনো সাইট মোবাইল ভার্সনে পাঠাতে চাইলে `shouldOverrideUrlLoading` সেটা আবার ডেস্কটপে ফিরিয়ে দেয় |
+| **🎬 Free AI video শর্টকাট (১৬)** | Google Flow (৫০ ক্রেডিট/দিন), Dreamina (১২০/দিন), PixVerse (৬০+৩০/দিন), Krea, Kling, Hailuo, Pika, Runway, Wan 2.2 (ওপেন সোর্স), LTX Studio, Vidu, Clipchamp, YouTube Create, Google Vids, HeyGen, Meta AI |
+| **🤖 Free AI agent শর্টকাট (১৬)** | Manus (৩০০ ক্রেডিট/দিন), Flowith, AgentGPT, GenSpark, Coze, Dify (২০০ ফ্রি), n8n (সেলফ-হোস্ট = আনলিমিটেড), Make (১০০০ অপস/মাস), Activepieces, Zapier Agents, CrewAI, Langflow, OpenHands, Deep Research, Perplexity, Botpress |
+| **📚 লাইব্রেরি** | AI টুলস এখন ১৬ ক্যাটাগরি / ২২৮ লিংক (`CATALOG_VERSION` — পুরোনো ইনস্টলে নতুন ক্যাটাগরি অটো-সিড হয়) |
+
+> টুলগুলোর ফ্রি-টিয়ার তথ্য ডিসেম্বর ২০২৬-এর পাবলিক প্রাইসিং পেজ থেকে যাচাই করা।
 
 ---
 

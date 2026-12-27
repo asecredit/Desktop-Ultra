@@ -31,7 +31,8 @@ class UltraWebView @JvmOverloads constructor(
 
     @SuppressLint("SetJavaScriptEnabled")
     fun configure(desktopMode: Boolean) {
-        desktop = desktopMode
+        // Locked: Desktop Ultra is a desktop-only browser (see DesktopOnly).
+        desktop = true
         isVerticalScrollBarEnabled = true
         overScrollMode = View.OVER_SCROLL_NEVER
         setBackgroundColor(0xFF0D1117.toInt())
@@ -82,17 +83,17 @@ class UltraWebView @JvmOverloads constructor(
         }
     }
 
-    /** Applies desktop/mobile without reloading (used for per-site overrides). */
+    /** Desktop-only browser: the flag can not be flipped off. */
     fun applyDesktopFlag(desktopMode: Boolean) {
-        desktop = desktopMode
+        desktop = true
         settings.userAgentString = resolveUserAgent(desktopMode)
         settings.useWideViewPort = desktopMode
         settings.loadWithOverviewMode = desktopMode
     }
 
-    /** Switch desktop/mobile on the fly and reload with the new agent. */
+    /** Re-applies the desktop agent and reloads (mobile mode no longer exists). */
     fun setDesktopMode(desktopMode: Boolean) {
-        desktop = desktopMode
+        desktop = true
         settings.userAgentString = resolveUserAgent(desktopMode)
         settings.useWideViewPort = desktopMode
         settings.loadWithOverviewMode = desktopMode
@@ -100,13 +101,22 @@ class UltraWebView @JvmOverloads constructor(
     }
 
     /**
-     * UA resolution order: explicit custom UA → chosen preset (desktop) → mobile UA.
+     * UA resolution order: custom UA (if it is a desktop agent) → chosen preset
+     * (if it is a desktop agent) → the built-in desktop Chrome UA.
+     *
+     * Mobile user agents are never returned: mobile sites are blocked by design.
      */
     fun resolveUserAgent(desktopMode: Boolean): String {
         val custom = Prefs.customUa
-        if (custom.isNotBlank()) return custom
-        if (!desktopMode) return Constants.MOBILE_UA
-        val preset = Constants.UA_PRESETS.getOrNull(Prefs.uaPreset)
-        return preset?.second ?: Constants.DESKTOP_UA
+        if (custom.isNotBlank() && !looksMobile(custom)) return custom
+        val preset = Constants.UA_PRESETS.getOrNull(Prefs.uaPreset)?.second
+        if (preset != null && !looksMobile(preset)) return preset
+        return Constants.DESKTOP_UA
+    }
+
+    private fun looksMobile(ua: String): Boolean {
+        val lower = ua.lowercase()
+        return lower.contains("mobile") || lower.contains("iphone") ||
+                (lower.contains("android") && !lower.contains("windows"))
     }
 }

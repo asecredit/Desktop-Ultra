@@ -52,9 +52,11 @@ class SettingsActivity : AppCompatActivity() {
 
         add("Search engine: " + engine.first) { searchEngineDialog() }
         add("User agent: " + uaName) { userAgentDialog() }
-        add("Desktop mode: " + onOff(Prefs.desktopMode)) {
-            Prefs.desktopMode = !Prefs.desktopMode
-            build()
+        add(getString(R.string.desktop_row)) {
+            Prefs.desktopMode = true
+            android.widget.Toast
+                .makeText(this, R.string.desktop_locked, android.widget.Toast.LENGTH_LONG)
+                .show()
         }
         add("JavaScript: " + onOff(Prefs.javascript)) {
             Prefs.javascript = !Prefs.javascript

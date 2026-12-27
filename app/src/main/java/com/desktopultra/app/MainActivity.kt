@@ -156,16 +156,21 @@ class MainActivity : AppCompatActivity() {
         // First run: seed both built-in libraries in the background — 285
         // bookmarks written on the main thread used to freeze the first frame,
         // which made "new tab" / "switch tab" / "type" feel broken.
-        if (!Prefs.devToolsSeeded || !Prefs.aiToolsSeeded) {
+        if (!Prefs.devToolsSeeded || !Prefs.aiToolsSeeded ||
+            Prefs.aiToolsVersion < AiTools.CATALOG_VERSION
+        ) {
             Thread {
                 try {
                     if (!Prefs.devToolsSeeded) {
                         DevTools.seedBookmarks()
                         Prefs.devToolsSeeded = true
                     }
-                    if (!Prefs.aiToolsSeeded) {
+                    if (!Prefs.aiToolsSeeded ||
+                        Prefs.aiToolsVersion < AiTools.CATALOG_VERSION
+                    ) {
                         AiTools.seedBookmarks()
                         Prefs.aiToolsSeeded = true
+                        Prefs.aiToolsVersion = AiTools.CATALOG_VERSION
                     }
                 } catch (t: Throwable) {
                 }
@@ -631,7 +636,9 @@ class MainActivity : AppCompatActivity() {
 
     /** Loads [url] inside [tab]; internal pages are rendered locally. */
     private fun navigate(tab: Tab, url: String?) {
-        val target = url ?: Constants.NEW_TAB_URL
+        val raw = url ?: Constants.NEW_TAB_URL
+        // Desktop-only: m.* / mobile.* hosts are upgraded before loading.
+        val target = if (Constants.isInternal(raw)) raw else DesktopOnly.toDesktop(raw)
         tab.url = target
         if (Constants.isInternal(target)) {
             if (target == Constants.NEW_TAB_URL) {
@@ -1046,9 +1053,9 @@ class MainActivity : AppCompatActivity() {
     // Browser tools
     // -----------------------------------------------------------------------------------------
     private fun toggleDesktop() {
-        Prefs.desktopMode = !Prefs.desktopMode
-        tabs.forEach { it.webView.setDesktopMode(Prefs.desktopMode) }
-        toast(if (Prefs.desktopMode) getString(R.string.desktop_on) else getString(R.string.desktop_off))
+        // Desktop mode is locked ON — every page is served as the web version.
+        tabs.forEach { it.webView.setDesktopMode(true) }
+        toast(getString(R.string.desktop_locked))
     }
 
     private fun toggleForceDark() {
@@ -1299,6 +1306,9 @@ class MainActivity : AppCompatActivity() {
         override fun onPageFinished(view: WebView?, url: String?) {
             super.onPageFinished(view, url)
             view?.evaluateJavascript(Constants.CONSOLE_INJECT, null)
+            if (view != null && !url.isNullOrBlank() && !Constants.isInternal(url)) {
+                view.evaluateJavascript(DesktopOnly.VIEWPORT_JS, null)
+            }
             binding.progressBar.visibility = View.GONE
             binding.swipeRefresh.isRefreshing = false
             setLoading(false)
@@ -1334,8 +1344,18 @@ class MainActivity : AppCompatActivity() {
                 handleInternal(uri.toString())
                 return true
             }
-            if (scheme == "http" || scheme == "https" || scheme == "about" ||
-                scheme == "data" || scheme == "javascript" || scheme == "file"
+            if (scheme == "http" || scheme == "https") {
+                // A site tried to send us to its mobile twin — upgrade it back.
+                val desktop = DesktopOnly.toDesktop(uri.toString())
+                if (desktop != uri.toString()) {
+                    val web = view ?: return false
+                    web.loadUrl(desktop)
+                    return true
+                }
+                return false
+            }
+            if (scheme == "about" || scheme == "data" || scheme == "javascript" ||
+                scheme == "file"
             ) {
                 return false
             }

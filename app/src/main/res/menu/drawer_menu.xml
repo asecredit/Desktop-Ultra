@@ -44,7 +44,7 @@
     <!-- Tools -->
     <group android:id="@+id/group_tools" android:checkableBehavior="none">
         <item android:id="@+id/nav_toggle_desktop" android:icon="@drawable/ic_desktop"
-            android:title="Desktop / mobile mode" />
+            android:title="Desktop mode · locked ON" />
         <item android:id="@+id/nav_user_agent" android:icon="@android:drawable/ic_menu_info_details"
             android:title="User agent" />
         <item android:id="@+id/nav_dark" android:icon="@android:drawable/ic_menu_day"

@@ -82,6 +82,19 @@ object NewTabPage {
             sb.append("</div>")
         }
 
+        // --- free AI video / free AI agent shortcuts ---
+        sb.append("<div class=\"title\">Free AI video</div><div class=\"row grid\">")
+        FREE_AI_VIDEO.forEachIndexed { i, entry ->
+            sb.append(tile(entry.first, entry.second, i))
+        }
+        sb.append("</div>")
+
+        sb.append("<div class=\"title\">Free AI agents</div><div class=\"row grid\">")
+        FREE_AI_AGENTS.forEachIndexed { i, entry ->
+            sb.append(tile(entry.first, entry.second, i))
+        }
+        sb.append("</div>")
+
         // --- speed dial ---
         if (top.isNotEmpty()) {
             sb.append("<div class=\"title\">Top sites</div><div class=\"row grid\">")
@@ -133,6 +146,46 @@ object NewTabPage {
                 "<div class=\"tname\">" + esc(title.ifBlank { host }) + "</div>" +
                 "<div class=\"thost\">" + esc(host) + "</div></div>"
     }
+
+    /** Free AI video generators — every one of these has a real free tier. */
+    private val FREE_AI_VIDEO = listOf(
+        "Google Flow" to "https://labs.google/flow",
+        "Dreamina" to "https://dreamina.capcut.com",
+        "PixVerse" to "https://app.pixverse.ai",
+        "Krea Video" to "https://www.krea.ai",
+        "Kling AI" to "https://klingai.com",
+        "Hailuo" to "https://hailuoai.video",
+        "Pika" to "https://pika.art",
+        "Runway" to "https://runwayml.com",
+        "Wan 2.2" to "https://github.com/Wan-Video/Wan2.2",
+        "LTX Studio" to "https://ltx.studio",
+        "Vidu" to "https://www.vidu.com",
+        "Clipchamp" to "https://clipchamp.com",
+        "YouTube Create" to "https://www.youtube.com/create",
+        "Google Vids" to "https://vids.google.com",
+        "HeyGen" to "https://www.heygen.com",
+        "Meta AI" to "https://www.meta.ai"
+    )
+
+    /** Free AI agents / automation platforms. */
+    private val FREE_AI_AGENTS = listOf(
+        "Manus" to "https://manus.im",
+        "Flowith" to "https://flowith.io",
+        "AgentGPT" to "https://agentgpt.reworkd.ai",
+        "GenSpark" to "https://www.genspark.ai",
+        "Coze" to "https://www.coze.com",
+        "Dify" to "https://dify.ai",
+        "n8n" to "https://n8n.io",
+        "Make" to "https://www.make.com",
+        "Activepieces" to "https://www.activepieces.com",
+        "Zapier Agents" to "https://zapier.com/agents",
+        "CrewAI" to "https://www.crewai.com",
+        "Langflow" to "https://www.langflow.org",
+        "OpenHands" to "https://github.com/All-Hands-AI/OpenHands",
+        "Deep Research" to "https://chatgpt.com",
+        "Perplexity" to "https://www.perplexity.ai",
+        "Botpress" to "https://botpress.com"
+    )
 
     fun esc(s: String?): String {
         if (s == null) return ""

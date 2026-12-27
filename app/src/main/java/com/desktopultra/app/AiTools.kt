@@ -254,6 +254,46 @@ object AiTools {
         ),
 
         // ----------------------------------------------------------------- 14
+        "Free AI video (free tiers)" to listOf(
+            DevTool("Google Flow (50 credits/day)", "https://labs.google/flow"),
+            DevTool("Dreamina / Seedance (120 credits/day)", "https://dreamina.capcut.com"),
+            DevTool("PixVerse (60 + 30/day)", "https://app.pixverse.ai"),
+            DevTool("Krea Video (100 units/day)", "https://www.krea.ai"),
+            DevTool("Kling AI", "https://klingai.com"),
+            DevTool("Hailuo / MiniMax", "https://hailuoai.video"),
+            DevTool("Pika", "https://pika.art"),
+            DevTool("Runway (125 credits)", "https://runwayml.com"),
+            DevTool("Wan 2.2 (open source, unlimited)", "https://github.com/Wan-Video/Wan2.2"),
+            DevTool("LTX Studio", "https://ltx.studio"),
+            DevTool("Vidu", "https://www.vidu.com"),
+            DevTool("Clipchamp (1080p free)", "https://clipchamp.com"),
+            DevTool("YouTube Create", "https://www.youtube.com/create"),
+            DevTool("Google Vids", "https://vids.google.com"),
+            DevTool("HeyGen (3 videos/month)", "https://www.heygen.com"),
+            DevTool("Meta AI Vibes", "https://www.meta.ai")
+        ),
+
+        // ----------------------------------------------------------------- 15
+        "Free AI agents" to listOf(
+            DevTool("Manus (300 credits/day)", "https://manus.im"),
+            DevTool("Flowith", "https://flowith.io"),
+            DevTool("AgentGPT", "https://agentgpt.reworkd.ai"),
+            DevTool("GenSpark", "https://www.genspark.ai"),
+            DevTool("Coze (ByteDance)", "https://www.coze.com"),
+            DevTool("Dify (200 credits sandbox)", "https://dify.ai"),
+            DevTool("n8n (self-host = unlimited)", "https://n8n.io"),
+            DevTool("Make (1,000 ops/month)", "https://www.make.com"),
+            DevTool("Activepieces", "https://www.activepieces.com"),
+            DevTool("Zapier Agents", "https://zapier.com/agents"),
+            DevTool("CrewAI (open source)", "https://www.crewai.com"),
+            DevTool("Langflow (MIT, self-host)", "https://www.langflow.org"),
+            DevTool("OpenHands", "https://github.com/All-Hands-AI/OpenHands"),
+            DevTool("ChatGPT Deep Research", "https://chatgpt.com"),
+            DevTool("Perplexity", "https://www.perplexity.ai"),
+            DevTool("Botpress", "https://botpress.com")
+        ),
+
+        // ----------------------------------------------------------------- 16
         "AI for WordPress" to listOf(
             DevTool("Jetpack AI Assistant", "https://jetpack.com/ai/"),
             DevTool("Elementor AI", "https://elementor.com/features/ai/"),
@@ -267,6 +307,9 @@ object AiTools {
             DevTool("WP AI block (Gutenberg)", "https://wordpress.org/plugins/ai/")
         )
     )
+
+    /** Bump when categories are added so existing installs re-seed the new ones. */
+    const val CATALOG_VERSION = 2
 
     /** Total number of links in the library. */
     fun count(): Int = categories.sumOf { it.second.size }

@@ -18,10 +18,14 @@ object Prefs {
     // Browsing
     // ---------------------------------------------------------------------------------------
 
-    /** Force desktop user-agent (default ON — this is the whole point of the app). */
+    /**
+     * Desktop (web) mode — **locked ON**. The whole product promise is that every
+     * site opens in its desktop version, so this can no longer be switched off;
+     * the setter only exists so older call sites keep compiling.
+     */
     var desktopMode: Boolean
-        get() = sp.getBoolean(KEY_DESKTOP, true)
-        set(v) = sp.edit { putBoolean(KEY_DESKTOP, v) }
+        get() = true
+        set(v) { sp.edit { putBoolean(KEY_DESKTOP, true) } }
 
     /** Index into [Constants.UA_PRESETS]. */
     var uaPreset: Int
@@ -124,6 +128,11 @@ object Prefs {
         get() = sp.getBoolean(KEY_LOADING_NOTIF, true)
         set(v) = sp.edit { putBoolean(KEY_LOADING_NOTIF, v) }
 
+    /** Version of the seeded AI library (see [AiTools.CATALOG_VERSION]). */
+    var aiToolsVersion: Int
+        get() = sp.getInt(KEY_AI_VERSION, 0)
+        set(v) = sp.edit { putInt(KEY_AI_VERSION, v) }
+
     /** True once the built-in AI bookmark library has been seeded. */
     var aiToolsSeeded: Boolean
         get() = sp.getBoolean(KEY_AI_SEEDED, false)
@@ -184,5 +193,6 @@ object Prefs {
     private const val KEY_FIRST_RUN = "first_run_done"
     private const val KEY_DEV_SEEDED = "dev_tools_seeded"
     private const val KEY_AI_SEEDED = "ai_tools_seeded"
+    private const val KEY_AI_VERSION = "ai_tools_version"
     private const val KEY_LOADING_NOTIF = "loading_notification"
 }
