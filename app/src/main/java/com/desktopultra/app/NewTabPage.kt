@@ -32,6 +32,7 @@ object NewTabPage {
         sb.append("</style></head><body>")
 
         // --- animated logo ---
+        sb.append("<div class=\"kicker\">PRO MASTERMIND &middot; 2027</div>")
         sb.append("<div class=\"mark\"><div class=\"halo\"></div>")
         if (logoDataUri.isNotEmpty()) {
             sb.append("<img class=\"markimg\" src=\"").append(logoDataUri).append("\" alt=\"\">")
@@ -108,7 +109,7 @@ object NewTabPage {
             sb.append("</ul>")
         }
 
-        sb.append("<div class=\"foot\">Desktop Ultra 2.1 · SiDi Digital</div>")
+        sb.append("<div class=\"foot\">Desktop Ultra 3.0 &middot; Pro Mastermind &middot; SiDi Digital</div>")
         sb.append("<script>")
         sb.append("function dq(){var v=document.getElementById('q').value.trim();")
         sb.append("if(!v)return false;DU.query(v);return false;}")
@@ -166,6 +167,8 @@ body{margin:0;padding:26px 18px 40px;background:radial-gradient(120% 60% at 50% 
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
+.kicker{max-width:640px;margin:4px auto 14px;text-align:center;color:#7f8ea6;font-size:10px;
+ letter-spacing:3px;animation:fadein .8s ease both}
 .logo{font-size:25px;font-weight:700;letter-spacing:.6px;text-align:center;margin:0 0 18px;
  animation:fadein .7s ease both}
 .logo span{background:linear-gradient(90deg,#4f8cff,#9b5cff);-webkit-background-clip:text;

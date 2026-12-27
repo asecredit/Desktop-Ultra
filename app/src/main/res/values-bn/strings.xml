@@ -76,4 +76,7 @@
     <string name="omnibox_hint">ঠিকানা লিখুন বা সার্চ করুন</string>
     <string name="omnibox_go">যান</string>
     <string name="omnibox_hint_footer">সাজেশনে ট্যাপ করুন বা “যান” চাপুন — ইন্টারনাল পেজ desktopultra:// দিয়ে শুরু</string>
+    <string name="tabs">ট্যাব</string>
+    <string name="loading_page">পেজ লোড হচ্ছে…</string>
+    <string name="version_label">v3.0 · প্রো মাস্টারমাইন্ড</string>
 </resources>

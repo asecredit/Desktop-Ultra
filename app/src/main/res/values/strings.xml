@@ -2,7 +2,7 @@
     <string name="app_name">Desktop Ultra</string>
 
     <string name="nav_header_title">Desktop Ultra</string>
-    <string name="nav_header_subtitle">WordPress development browser</string>
+    <string name="nav_header_subtitle">PRO MASTERMIND · 2027</string>
 
     <string name="section_wordpress">WordPress</string>
     <string name="section_tools">Tools</string>
@@ -81,4 +81,7 @@
     <string name="omnibox_hint">Type a URL or search</string>
     <string name="omnibox_go">Go</string>
     <string name="omnibox_hint_footer">Tap a suggestion, or press Go — internal pages start with desktopultra://</string>
+    <string name="tabs">Tabs</string>
+    <string name="loading_page">Loading page…</string>
+    <string name="version_label">v3.0 · Pro Mastermind</string>
 </resources>

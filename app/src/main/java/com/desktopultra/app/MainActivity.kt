@@ -2,6 +2,7 @@ package com.desktopultra.app
 
 import android.Manifest
 import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.ClipData
@@ -21,6 +22,7 @@ import android.print.PrintManager
 import android.provider.MediaStore
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.View
@@ -41,6 +43,7 @@ import android.webkit.WebViewClient
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -51,7 +54,6 @@ import androidx.core.view.GravityCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.desktopultra.app.databinding.ActivityMainBinding
-import com.google.android.material.chip.Chip
 import java.io.ByteArrayInputStream
 import java.io.File
 
@@ -99,6 +101,12 @@ class MainActivity : AppCompatActivity() {
 
     private val hideRunnable = Runnable { setUiVisible(false) }
 
+    // Full-screen loading animation (Pro Mastermind 3.0).
+    private var overlayShown = false
+    private var overlayRing: ObjectAnimator? = null
+    private var overlayBeat: ObjectAnimator? = null
+    private val overlayRunnable = Runnable { showLoadingOverlay() }
+
     /** Rotates the small logo in the toolbar while a page is loading. */
     private val spinnerAnim: ObjectAnimator by lazy {
         ObjectAnimator.ofFloat(binding.loadingLogo, View.ROTATION, 0f, 360f).apply {
@@ -145,21 +153,30 @@ class MainActivity : AppCompatActivity() {
 
         CookieManager.getInstance().setAcceptCookie(Prefs.cookies)
 
-        // First run: seed the built-in web-dev bookmark library.
-        if (!Prefs.devToolsSeeded) {
-            Prefs.devToolsSeeded = true
-            DevTools.seedBookmarks()
-        }
-        // First run: seed the built-in AI tool / agent library as well.
-        if (!Prefs.aiToolsSeeded) {
-            Prefs.aiToolsSeeded = true
-            AiTools.seedBookmarks()
+        // First run: seed both built-in libraries in the background — 285
+        // bookmarks written on the main thread used to freeze the first frame,
+        // which made "new tab" / "switch tab" / "type" feel broken.
+        if (!Prefs.devToolsSeeded || !Prefs.aiToolsSeeded) {
+            Thread {
+                try {
+                    if (!Prefs.devToolsSeeded) {
+                        DevTools.seedBookmarks()
+                        Prefs.devToolsSeeded = true
+                    }
+                    if (!Prefs.aiToolsSeeded) {
+                        AiTools.seedBookmarks()
+                        Prefs.aiToolsSeeded = true
+                    }
+                } catch (t: Throwable) {
+                }
+            }.apply { isDaemon = true }.start()
         }
 
         restoreSessionOrStart()
 
         applyScreenOn()
         setUiVisible(true)
+        applyChromePadding()
 
         if (!Prefs.permissionsAsked) {
             Prefs.permissionsAsked = true
@@ -221,6 +238,7 @@ class MainActivity : AppCompatActivity() {
             if (wv.url == null) navigateActive(Constants.NEW_TAB_URL) else wv.reload()
         }
         binding.btnMenu.setOnClickListener { binding.drawer.openDrawer(GravityCompat.START) }
+        binding.btnTabs.setOnClickListener { tabSwitcher() }
         binding.btnBookmark.setOnClickListener { toggleBookmark() }
 
         // The address bar is a tap target on purpose: the full-screen omnibox
@@ -237,6 +255,14 @@ class MainActivity : AppCompatActivity() {
     private fun openOmnibox() {
         setUiVisible(true)
         hideSuggestions()
+        // A WebView that keeps focus also keeps the IME connection, and then the
+        // keyboard pops up while every keystroke goes into the page instead of
+        // the address field. Drop the focus before opening the omnibox window.
+        try {
+            currentFocus?.clearFocus()
+            activeWebView()?.clearFocus()
+        } catch (t: Throwable) {
+        }
         val current = activeTab()?.let { displayUrl(it) } ?: ""
         val text = if (current == Constants.NEW_TAB_URL) "" else current
         startActivityForResult(OmniboxActivity.intentFor(this, text), REQ_OMNIBOX)
@@ -288,6 +314,65 @@ class MainActivity : AppCompatActivity() {
                 spinnerAnim.cancel()
                 binding.loadingLogo.rotation = 0f
             }
+        } catch (t: Throwable) {
+        }
+        // Big centred animation for slow loads only, so fast pages never flash.
+        try {
+            if (loading) {
+                val onNewTab = activeTab()?.url == Constants.NEW_TAB_URL
+                handler.removeCallbacks(overlayRunnable)
+                if (!onNewTab) handler.postDelayed(overlayRunnable, 550)
+            } else {
+                handler.removeCallbacks(overlayRunnable)
+                hideLoadingOverlay()
+            }
+        } catch (t: Throwable) {
+        }
+    }
+
+    private fun showLoadingOverlay() {
+        if (!this::binding.isInitialized || overlayShown || isFinishing) return
+        overlayShown = true
+        val tab = activeTab()
+        val label = tab?.let { t ->
+            if (t.title.isBlank()) (t.url ?: "").replace("https://", "").replace("http://", "")
+            else t.title
+        } ?: ""
+        binding.loadingText.text = if (label.isBlank()) getString(R.string.loading_page) else label
+        binding.loadingPercent.text = "0%"
+        binding.loadingOverlay.visibility = View.VISIBLE
+        binding.loadingOverlay.alpha = 0f
+        binding.loadingOverlay.animate().alpha(1f).setDuration(220).start()
+        startOverlayAnimations()
+    }
+
+    private fun hideLoadingOverlay() {
+        if (!this::binding.isInitialized || !overlayShown) return
+        overlayShown = false
+        overlayRing?.cancel()
+        overlayBeat?.cancel()
+        binding.loadingOverlay.animate().alpha(0f).setDuration(180).withEndAction {
+            if (!overlayShown) binding.loadingOverlay.visibility = View.GONE
+        }.start()
+    }
+
+    private fun startOverlayAnimations() {
+        try {
+            overlayRing = ObjectAnimator.ofFloat(binding.loadingRing, View.ROTATION, 0f, 360f).apply {
+                duration = 2600
+                repeatCount = ValueAnimator.INFINITE
+                interpolator = LinearInterpolator()
+                start()
+            }
+            val scaleX = PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.07f, 1f)
+            val scaleY = PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.07f, 1f)
+            overlayBeat = ObjectAnimator
+                .ofPropertyValuesHolder(binding.loadingLogoBig, scaleX, scaleY)
+                .apply {
+                    duration = 2200
+                    repeatCount = ValueAnimator.INFINITE
+                    start()
+                }
         } catch (t: Throwable) {
         }
     }
@@ -661,22 +746,67 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateTabStrip() {
+        if (!this::binding.isInitialized) return
         binding.tabsContainer.removeAllViews()
+        val d = resources.displayMetrics.density
+        fun px(v: Int) = (v * d).toInt()
+
         tabs.forEach { tab ->
-            val chip = Chip(this).apply {
-                text = (if (tab.incognito) "[p] " else "") + tab.title.ifBlank { "Tab" }
-                isCheckable = true
-                isChecked = tab.id == activeId
-                setOnClickListener { switchTab(tab.id) }
-                setOnLongClickListener { closeTab(tab.id); true }
+            val chip = android.widget.TextView(this)
+            val title = tab.title.ifBlank { "New tab" }
+            chip.text = (if (tab.incognito) "\u26A1 " else "") + title.take(22)
+            chip.textSize = 12f
+            chip.maxLines = 1
+            chip.ellipsize = android.text.TextUtils.TruncateAt.END
+            chip.gravity = Gravity.CENTER
+            chip.setPadding(px(14), px(8), px(14), px(8))
+            val active = tab.id == activeId
+            chip.setTextColor(if (active) 0xFFFFFFFF.toInt() else 0xFFEAF0FF.toInt())
+            chip.background = chipBackground(active, d)
+            chip.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = px(6) }
+            chip.setOnClickListener {
+                switchTab(tab.id)
+                setUiVisible(true)
+            }
+            chip.setOnLongClickListener {
+                closeTab(tab.id)
+                true
             }
             binding.tabsContainer.addView(chip)
         }
-        val add = Chip(this).apply {
-            text = "+"
-            setOnClickListener { newTab() }
+
+        val add = android.widget.TextView(this)
+        add.text = "\uFF0B"
+        add.textSize = 16f
+        add.gravity = Gravity.CENTER
+        add.setPadding(px(16), px(4), px(16), px(6))
+        add.setTextColor(0xFFFFFFFF.toInt())
+        add.background = chipBackground(true, d)
+        add.setOnClickListener {
+            newTab()
+            setUiVisible(true)
         }
         binding.tabsContainer.addView(add)
+
+        binding.tabsContainer.post {
+            binding.tabStrip.fullScroll(View.FOCUS_RIGHT)
+        }
+    }
+
+    private fun chipBackground(active: Boolean, d: Float): android.graphics.drawable.GradientDrawable {
+        val drawable = android.graphics.drawable.GradientDrawable()
+        drawable.cornerRadius = 999f * d
+        if (active) {
+            drawable.colors = intArrayOf(0xFF5B8CFF.toInt(), 0xFFA16BFF.toInt())
+            drawable.orientation = android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT
+        } else {
+            drawable.setColor(0xFF1A2438.toInt())
+            drawable.setStroke((1 * d).toInt(), 0x33FFFFFF)
+        }
+        return drawable
     }
 
     private fun activeTab(): Tab? = tabs.find { it.id == activeId }
@@ -1059,24 +1189,46 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 3.0 behaviour: the browser chrome (address pill, controls, bottom tab bar)
+     * NEVER hides itself. Hiding it was what made "type in the address bar",
+     * "open a new tab" and "switch tab" look broken — the buttons were simply
+     * gone 3.5 s after every touch. Immersive mode now only affects the system
+     * status / navigation bars.
+     */
+    /**
+     * Keeps the page out from under the always-visible chrome: the WebView
+     * container gets the real toolbar height on top and the tab bar height at the
+     * bottom, so no page control is ever covered by our own UI.
+     */
+    private fun applyChromePadding() {
+        if (!this::binding.isInitialized) return
+        binding.topBar.post {
+            if (!this::binding.isInitialized) return@post
+            val gap = (10 * resources.displayMetrics.density).toInt()
+            binding.webviewContainer.setPadding(
+                0,
+                binding.topBar.height,
+                0,
+                binding.tabStrip.height + gap
+            )
+        }
+    }
+
     private fun setUiVisible(visible: Boolean) {
-        // While the address bar has focus the toolbar must stay on screen,
-        // otherwise the EditText loses focus and the keyboard disappears.
-        if (!visible && this::binding.isInitialized && binding.urlEdit.hasFocus()) return
-        uiVisible = visible
-        binding.topBar.visibility = if (visible) View.VISIBLE else View.GONE
-        binding.tabStrip.visibility = if (visible) View.VISIBLE else View.GONE
+        uiVisible = true
+        if (!this::binding.isInitialized) return
+        binding.topBar.visibility = View.VISIBLE
+        binding.tabStrip.visibility = View.VISIBLE
         if (Prefs.immersive) {
             if (visible) showSystemUI() else hideSystemUI()
         }
-        if (visible) scheduleHide()
     }
 
+    /** Only system bars are ever auto-hidden — the browser chrome stays put. */
     private fun scheduleHide() {
         handler.removeCallbacks(hideRunnable)
         if (binding.findBar.visibility == View.VISIBLE) return
-        if (binding.urlEdit.hasFocus()) return
-        if (Prefs.immersive) handler.postDelayed(hideRunnable, Prefs.autoHideDelayMs)
     }
 
     private fun hideSystemUI() {
@@ -1237,6 +1389,7 @@ class MainActivity : AppCompatActivity() {
         override fun onProgressChanged(view: WebView?, newProgress: Int) {
             if (view == activeWebView()) {
                 binding.progressBar.progress = newProgress
+                if (overlayShown) binding.loadingPercent.text = newProgress.toString() + "%"
                 LoadingNotifier.progress(this@MainActivity, newProgress)
                 if (newProgress >= 100) {
                     binding.progressBar.visibility = View.GONE

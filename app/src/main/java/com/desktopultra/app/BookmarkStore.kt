@@ -42,6 +42,17 @@ object BookmarkStore {
         save(list)
     }
 
+    /** Adds many bookmarks with a single disk write (used by the tool libraries). */
+    fun addAll(items: List<Bookmark>) {
+        if (items.isEmpty()) return
+        val list = all().toMutableList()
+        val known = list.mapTo(HashSet()) { it.url }
+        items.forEach { item ->
+            if (item.url.isNotBlank() && known.add(item.url)) list.add(item)
+        }
+        save(list)
+    }
+
     fun rename(url: String, title: String) {
         val list = all().toMutableList()
         val idx = list.indexOfFirst { it.url == url }

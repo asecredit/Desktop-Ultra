@@ -1,10 +1,16 @@
 <resources>
-    <color name="primary">#11151C</color>
-    <color name="primary_container">#1B2230</color>
+    <!-- Pro Mastermind 2027 palette: deep space + neon glass -->
+    <color name="primary">#05070E</color>
+    <color name="primary_container">#0E1522</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="accent">#4F8CFF</color>
-    <color name="surface">#161B22</color>
-    <color name="on_surface">#E6EDF3</color>
-    <color name="muted">#8B949E</color>
-    <color name="ic_launcher_background">#11151C</color>
+    <color name="accent">#5B8CFF</color>
+    <color name="accent_violet">#A16BFF</color>
+    <color name="accent_orange">#FF7A45</color>
+    <color name="surface">#101724</color>
+    <color name="on_surface">#EAF0FF</color>
+    <color name="muted">#8A94A6</color>
+    <color name="glass_stroke">#26FFFFFF</color>
+    <color name="glass_fill">#E60E1522</color>
+    <color name="scrim">#B305070E</color>
+    <color name="ic_launcher_background">#05070E</color>
 </resources>

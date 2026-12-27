@@ -139,6 +139,6 @@ object DevTools {
 
     /** Adds every link to the bookmarks (idempotent). */
     fun seedBookmarks() {
-        all().forEach { BookmarkStore.add(Bookmark(it.name, it.url)) }
+        BookmarkStore.addAll(all().map { Bookmark(it.name, it.url) })
     }
 }

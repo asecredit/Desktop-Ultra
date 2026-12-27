@@ -273,10 +273,10 @@ object AiTools {
 
     /** Adds every link to the bookmark store (idempotent). */
     fun seedBookmarks() {
+        val all = ArrayList<Bookmark>(count())
         categories.forEach { entry ->
-            entry.second.forEach { tool ->
-                BookmarkStore.add(Bookmark(tool.name, tool.url))
-            }
+            entry.second.forEach { tool -> all.add(Bookmark(tool.name, tool.url)) }
         }
+        BookmarkStore.addAll(all)
     }
 }

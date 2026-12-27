@@ -80,7 +80,7 @@ object Prefs {
 
     /** Hide the status + navigation bars while browsing (immersive). */
     var immersive: Boolean
-        get() = sp.getBoolean(KEY_IMMERSIVE, true)
+        get() = sp.getBoolean(KEY_IMMERSIVE, false)
         set(v) = sp.edit { putBoolean(KEY_IMMERSIVE, v) }
 
     /** Keep the screen awake while reading / debugging code. */

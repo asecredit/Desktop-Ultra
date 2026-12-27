@@ -78,7 +78,14 @@ class OmniboxActivity : AppCompatActivity() {
         }
         binding.chipAi.setOnClickListener { finishWith(Constants.AI_TOOLS_URL) }
 
+        binding.omniboxInput.isFocusableInTouchMode = true
+        binding.omniboxInput.isCursorVisible = true
         refresh()
+        showKeyboard()
+    }
+
+    override fun onResume() {
+        super.onResume()
         showKeyboard()
     }
 
@@ -98,6 +105,12 @@ class OmniboxActivity : AppCompatActivity() {
             if (!binding.omniboxInput.hasFocus()) binding.omniboxInput.requestFocus()
             imm?.showSoftInput(binding.omniboxInput, InputMethodManager.SHOW_IMPLICIT)
         }, 180)
+        binding.omniboxInput.postDelayed({
+            if (imm?.isActive(binding.omniboxInput) != true) {
+                binding.omniboxInput.requestFocus()
+                imm?.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
+            }
+        }, 520)
     }
 
     private fun appendToInput(suffix: String) {
