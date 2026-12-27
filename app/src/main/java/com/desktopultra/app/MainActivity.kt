@@ -114,6 +114,18 @@ class MainActivity : AppCompatActivity() {
     private val REQ_DOWNLOADS = 9004
     private val REQ_SETTINGS = 9005
     private val REQ_WEBTOOLS = 9006
+    private val REQ_OMNIBOX = 9007
+
+    /** The chosen logo, embedded into the new-tab page as a data URI. */
+    private val logoDataUri: String by lazy {
+        try {
+            val bytes = resources.openRawResource(R.raw.logo_small).readBytes()
+            "data:image/png;base64," +
+                    android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+        } catch (t: Throwable) {
+            ""
+        }
+    }
     private val REQ_PERM_DOWNLOAD = 1
 
     // -----------------------------------------------------------------------------------------
@@ -137,6 +149,11 @@ class MainActivity : AppCompatActivity() {
         if (!Prefs.devToolsSeeded) {
             Prefs.devToolsSeeded = true
             DevTools.seedBookmarks()
+        }
+        // First run: seed the built-in AI tool / agent library as well.
+        if (!Prefs.aiToolsSeeded) {
+            Prefs.aiToolsSeeded = true
+            AiTools.seedBookmarks()
         }
 
         restoreSessionOrStart()
@@ -206,21 +223,23 @@ class MainActivity : AppCompatActivity() {
         binding.btnMenu.setOnClickListener { binding.drawer.openDrawer(GravityCompat.START) }
         binding.btnBookmark.setOnClickListener { toggleBookmark() }
 
-        binding.urlEdit.setOnClickListener { focusAddressBar() }
-        binding.urlEdit.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) {
-                val len = binding.urlEdit.text.length
-                if (len > 0) binding.urlEdit.setSelection(0, len)
-                showKeyboard()
-            } else {
-                hideSuggestions()
-                hideKeyboard()
-            }
-        }
-        binding.urlEdit.setOnEditorActionListener { _, _, _ ->
-            submitOmnibox(binding.urlEdit.text.toString())
+        // The address bar is a tap target on purpose: the full-screen omnibox
+        // window is the only place where the soft keyboard is guaranteed to open
+        // on every phone (see OmniboxActivity).
+        binding.urlEdit.setOnClickListener { openOmnibox() }
+        binding.urlEdit.setOnLongClickListener {
+            openOmnibox()
             true
         }
+    }
+
+    /** Opens the dedicated address / search screen (keyboard always comes up). */
+    private fun openOmnibox() {
+        setUiVisible(true)
+        hideSuggestions()
+        val current = activeTab()?.let { displayUrl(it) } ?: ""
+        val text = if (current == Constants.NEW_TAB_URL) "" else current
+        startActivityForResult(OmniboxActivity.intentFor(this, text), REQ_OMNIBOX)
     }
 
     /** Tapping the address bar always brings the toolbar and the keyboard in. */
@@ -253,6 +272,14 @@ class MainActivity : AppCompatActivity() {
     /** Small rotating logo next to the address bar while a page loads. */
     private fun setLoading(loading: Boolean) {
         if (!this::binding.isInitialized) return
+        try {
+            if (loading) {
+                LoadingNotifier.start(this, binding.urlEdit.text.toString())
+            } else {
+                LoadingNotifier.end(this)
+            }
+        } catch (t: Throwable) {
+        }
         binding.loadingLogo.visibility = if (loading) View.VISIBLE else View.GONE
         try {
             if (loading) {
@@ -272,35 +299,9 @@ class MainActivity : AppCompatActivity() {
         navigateActive(url)
     }
 
-    private fun resolveInput(input: String?): String {
-        val text = (input ?: "").trim()
-        if (text.isEmpty()) return Constants.NEW_TAB_URL
-        if (Constants.isInternal(text)) return text
-        val lower = text.lowercase()
-        if (lower.startsWith("http://") || lower.startsWith("https://") ||
-            lower.startsWith("file:") || lower.startsWith("about:")
-        ) {
-            return text
-        }
-        val looksLikeHost = !text.contains(" ") && (
-                text.contains(".") ||
-                        lower == "localhost" ||
-                        lower.startsWith("localhost:") ||
-                        lower.startsWith("10.") ||
-                        lower.startsWith("127.") ||
-                        lower.startsWith("192.168.") ||
-                        text.contains("://")
-                )
-        if (looksLikeHost) return "https://$text"
-        return searchUrl(text)
-    }
+    private fun resolveInput(input: String?): String = UrlResolver.resolve(input)
 
-    private fun searchUrl(query: String): String {
-        val engine = Constants.SEARCH_ENGINES.getOrElse(Prefs.searchEngine) {
-            Constants.SEARCH_ENGINES[0]
-        }
-        return engine.second.replace("%s", Uri.encode(query))
-    }
+    private fun searchUrl(query: String): String = UrlResolver.search(query)
 
     private fun setAddressText(url: String?) {
         if (binding.urlEdit.hasFocus()) return
@@ -398,7 +399,10 @@ class MainActivity : AppCompatActivity() {
             R.id.nav_bookmarks -> startForResult(BookmarksActivity::class.java, REQ_BOOKMARKS)
             R.id.nav_history -> startForResult(HistoryActivity::class.java, REQ_HISTORY)
             R.id.nav_downloads -> startForResult(DownloadsActivity::class.java, REQ_DOWNLOADS)
-            R.id.nav_web_tools -> startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS)
+            R.id.nav_web_tools ->
+                startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS, WebToolsActivity.CATALOG_WEB)
+            R.id.nav_ai_tools ->
+                startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS, WebToolsActivity.CATALOG_AI)
 
             R.id.nav_find -> showFindBar()
             R.id.nav_reader -> readerMode()
@@ -433,8 +437,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun startForResult(cls: Class<*>, code: Int) {
-        startActivityForResult(Intent(this, cls), code)
+    private fun startForResult(cls: Class<*>, code: Int, catalog: String? = null) {
+        val intent = Intent(this, cls)
+        if (catalog != null) intent.putExtra(WebToolsActivity.EXTRA_CATALOG, catalog)
+        startActivityForResult(intent, code)
     }
 
     // -----------------------------------------------------------------------------------------
@@ -495,7 +501,8 @@ class MainActivity : AppCompatActivity() {
         wv.addJavascriptInterface(
             NewTabBridge(
                 { target -> runOnUiThread { openFromPage(target) } },
-                { query -> runOnUiThread { navigateActive(searchUrl(query)) } }
+                { query -> runOnUiThread { navigateActive(searchUrl(query)) } },
+                { id -> runOnUiThread { switchTab(id); setUiVisible(true) } }
             ),
             "DU"
         )
@@ -553,7 +560,15 @@ class MainActivity : AppCompatActivity() {
     private fun loadNewTabPage(tab: Tab) {
         tab.title = "New tab"
         tab.url = Constants.NEW_TAB_URL
-        tab.webView.loadDataWithBaseURL(null, NewTabPage.build(), "text/html", "utf-8", null)
+        val openTabs = tabs.filter { !it.incognito }
+            .map { it.id to if (it.title.isBlank()) "New tab" else it.title }
+        tab.webView.loadDataWithBaseURL(
+            null,
+            NewTabPage.build(openTabs, tab.id, logoDataUri),
+            "text/html",
+            "utf-8",
+            null
+        )
         if (tab.id == activeId) {
             setAddressText(Constants.NEW_TAB_URL)
             updateTabStrip()
@@ -577,7 +592,10 @@ class MainActivity : AppCompatActivity() {
             Constants.HISTORY_URL -> startForResult(HistoryActivity::class.java, REQ_HISTORY)
             Constants.DOWNLOADS_URL -> startForResult(DownloadsActivity::class.java, REQ_DOWNLOADS)
             Constants.SETTINGS_URL -> startForResult(SettingsActivity::class.java, REQ_SETTINGS)
-            Constants.WEBTOOLS_URL -> startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS)
+            Constants.WEBTOOLS_URL ->
+                startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS, WebToolsActivity.CATALOG_WEB)
+            Constants.AI_TOOLS_URL ->
+                startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS, WebToolsActivity.CATALOG_AI)
             Constants.NEW_TAB_URL -> activeTab()?.let { loadNewTabPage(it) }
         }
     }
@@ -1219,6 +1237,7 @@ class MainActivity : AppCompatActivity() {
         override fun onProgressChanged(view: WebView?, newProgress: Int) {
             if (view == activeWebView()) {
                 binding.progressBar.progress = newProgress
+                LoadingNotifier.progress(this, newProgress)
                 if (newProgress >= 100) {
                     binding.progressBar.visibility = View.GONE
                     setLoading(false)
@@ -1373,6 +1392,13 @@ class MainActivity : AppCompatActivity() {
                 uploadCallback?.onReceiveValue(results)
                 uploadCallback = null
                 cameraUri = null
+            }
+            REQ_OMNIBOX -> {
+                setUiVisible(true)
+                val url = data?.getStringExtra(OmniboxActivity.RESULT_URL)
+                if (resultCode == android.app.Activity.RESULT_OK && !url.isNullOrBlank()) {
+                    navigateActive(url)
+                }
             }
             REQ_HISTORY, REQ_BOOKMARKS, REQ_DOWNLOADS, REQ_WEBTOOLS -> {
                 val url = data?.getStringExtra("open_url")

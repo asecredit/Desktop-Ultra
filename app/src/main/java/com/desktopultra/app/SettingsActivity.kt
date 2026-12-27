@@ -97,6 +97,11 @@ class SettingsActivity : AppCompatActivity() {
             Prefs.allowInsecure = !Prefs.allowInsecure
             build()
         }
+        add("Loading notification: " + onOff(Prefs.loadingNotification)) {
+            Prefs.loadingNotification = !Prefs.loadingNotification
+            if (!Prefs.loadingNotification) LoadingNotifier.end(this)
+            build()
+        }
         add("Home page: " + Prefs.homeUrl) { homeDialog() }
         add("Clear browsing data") { clearDataDialog() }
         add("Permissions") { permissionsDialog() }

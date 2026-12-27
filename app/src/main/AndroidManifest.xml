@@ -101,6 +101,12 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".OmniboxActivity"
+            android:exported="false"
+            android:theme="@style/Theme.DesktopUltra"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+
+        <activity
             android:name=".SourceActivity"
             android:exported="false" />
 

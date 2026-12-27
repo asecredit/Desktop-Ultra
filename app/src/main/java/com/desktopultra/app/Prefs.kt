@@ -119,6 +119,16 @@ object Prefs {
         get() = sp.getBoolean(KEY_FIRST_RUN, false)
         set(v) = sp.edit { putBoolean(KEY_FIRST_RUN, v) }
 
+    /** Show a progress notification in the status bar while a page loads. */
+    var loadingNotification: Boolean
+        get() = sp.getBoolean(KEY_LOADING_NOTIF, true)
+        set(v) = sp.edit { putBoolean(KEY_LOADING_NOTIF, v) }
+
+    /** True once the built-in AI bookmark library has been seeded. */
+    var aiToolsSeeded: Boolean
+        get() = sp.getBoolean(KEY_AI_SEEDED, false)
+        set(v) = sp.edit { putBoolean(KEY_AI_SEEDED, v) }
+
     /** True once the built-in web-dev bookmark library has been seeded. */
     var devToolsSeeded: Boolean
         get() = sp.getBoolean(KEY_DEV_SEEDED, false)
@@ -173,4 +183,6 @@ object Prefs {
     private const val KEY_PERMS_ASKED = "permissions_asked"
     private const val KEY_FIRST_RUN = "first_run_done"
     private const val KEY_DEV_SEEDED = "dev_tools_seeded"
+    private const val KEY_AI_SEEDED = "ai_tools_seeded"
+    private const val KEY_LOADING_NOTIF = "loading_notification"
 }

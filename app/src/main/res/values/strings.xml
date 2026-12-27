@@ -74,4 +74,11 @@
     <string name="dev_by">Developed by SiDi Digital · https://sidi.digital</string>
     <string name="visit_site">Visit sidi.digital</string>
     <string name="developer">SiDi Digital</string>
+    <!-- Splash / omnibox / catalogs (2.2) -->
+    <string name="app_name_upper">DESKTOP ULTRA</string>
+    <string name="splash_footer">SiDi Digital · Dhaka</string>
+    <string name="ai_tools_title">AI tools</string>
+    <string name="omnibox_hint">Type a URL or search</string>
+    <string name="omnibox_go">Go</string>
+    <string name="omnibox_hint_footer">Tap a suggestion, or press Go — internal pages start with desktopultra://</string>
 </resources>

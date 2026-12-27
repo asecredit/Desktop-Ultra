@@ -10,7 +10,11 @@ package com.desktopultra.app
  */
 object NewTabPage {
 
-    fun build(): String {
+    fun build(
+        openTabs: List<Pair<Int, String>> = emptyList(),
+        activeId: Int = -1,
+        logoDataUri: String = ""
+    ): String {
         val engine = Constants.SEARCH_ENGINES.getOrElse(Prefs.searchEngine) {
             Constants.SEARCH_ENGINES[0]
         }
@@ -29,7 +33,12 @@ object NewTabPage {
 
         // --- animated logo ---
         sb.append("<div class=\"mark\"><div class=\"halo\"></div>")
-        sb.append("<div class=\"glyph\">DU</div></div>")
+        if (logoDataUri.isNotEmpty()) {
+            sb.append("<img class=\"markimg\" src=\"").append(logoDataUri).append("\" alt=\"\">")
+        } else {
+            sb.append("<div class=\"glyph\">DU</div>")
+        }
+        sb.append("</div>")
         sb.append("<div class=\"logo\">Desktop <span>Ultra</span></div>")
 
         // --- search ---
@@ -45,12 +54,32 @@ object NewTabPage {
 
         // --- quick actions ---
         sb.append("<div class=\"row actions\">")
+        sb.append(action("AI tools", Constants.AI_TOOLS_URL))
         sb.append(action("Web dev tools", Constants.WEBTOOLS_URL))
         sb.append(action("Bookmarks", Constants.BOOKMARKS_URL))
         sb.append(action("History", Constants.HISTORY_URL))
         sb.append(action("Downloads", Constants.DOWNLOADS_URL))
         sb.append(action("Settings", Constants.SETTINGS_URL))
         sb.append("</div>")
+
+        // --- open tabs (switch straight from the new tab page) ---
+        if (openTabs.isNotEmpty()) {
+            sb.append("<div class=\"title\">Open tabs &middot; ").append(openTabs.size)
+            sb.append("</div><div class=\"row grid\">")
+            openTabs.forEachIndexed { i, entry ->
+                val title = entry.second
+                val safeTitle = esc(title.ifBlank { "New tab" })
+                val current = entry.first == activeId
+                val delay = i * 40
+                sb.append("<div class=\"tab").append(if (current) " on" else "")
+                sb.append("\" style=\"animation-delay:").append(delay).append("ms\" ")
+                sb.append("onclick=\"switchTab(").append(entry.first).append(")\">")
+                sb.append("<div class=\"badge\">").append(if (current) "\u2713" else "")
+                sb.append("</div><div class=\"tname\">").append(safeTitle)
+                sb.append("</div></div>")
+            }
+            sb.append("</div>")
+        }
 
         // --- speed dial ---
         if (top.isNotEmpty()) {
@@ -84,6 +113,7 @@ object NewTabPage {
         sb.append("function dq(){var v=document.getElementById('q').value.trim();")
         sb.append("if(!v)return false;DU.query(v);return false;}")
         sb.append("function go(u){DU.open(u);}")
+        sb.append("function switchTab(i){DU.switchTab(i);}")
         sb.append("</script></body></html>")
         return sb.toString()
     }
@@ -126,6 +156,8 @@ body{margin:0;padding:26px 18px 40px;background:radial-gradient(120% 60% at 50% 
  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);
  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);
  animation:spin 7s linear infinite;opacity:.85}
+.markimg{width:74px;height:74px;border-radius:20px;display:block;
+ box-shadow:0 10px 30px rgba(79,140,255,.45);animation:beat 2.8s ease-in-out infinite}
 .glyph{width:60px;height:60px;border-radius:18px;color:#fff;font-weight:800;font-size:21px;
  display:flex;align-items:center;justify-content:center;
  background:linear-gradient(145deg,#4f8cff,#9b5cff);
@@ -163,6 +195,9 @@ body{margin:0;padding:26px 18px 40px;background:radial-gradient(120% 60% at 50% 
 .tname{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thost{font-size:10px;color:#8b949e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+.tab{width:96px;padding:12px 8px;border-radius:14px;background:#161b22;border:1px solid #26303d;
+ text-align:center;cursor:pointer;animation:fadein .55s ease both}
+.tab.on{border-color:#4f8cff;box-shadow:0 0 0 1px #4f8cff,0 8px 22px rgba(79,140,255,.35)}
 .list{list-style:none;margin:0 auto;padding:0;max-width:640px;animation:fadein .7s .2s ease both}
 .list li{border-bottom:1px solid #1d2430}
 .list a{display:block;padding:11px 4px;text-decoration:none;color:#e6edf3}
@@ -178,12 +213,18 @@ body{margin:0;padding:26px 18px 40px;background:radial-gradient(120% 60% at 50% 
  */
 class NewTabBridge(
     private val onOpen: (String) -> Unit,
-    private val onQuery: (String) -> Unit
+    private val onQuery: (String) -> Unit,
+    private val onSwitchTab: (Int) -> Unit = {}
 ) {
     @android.webkit.JavascriptInterface
     fun open(url: String?) {
         if (url.isNullOrBlank()) return
         if (Constants.isInternal(url) || Constants.isWeb(url)) onOpen(url)
+    }
+
+    @android.webkit.JavascriptInterface
+    fun switchTab(id: Int) {
+        onSwitchTab(id)
     }
 
     @android.webkit.JavascriptInterface

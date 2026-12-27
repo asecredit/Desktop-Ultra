@@ -17,6 +17,8 @@
             android:title="Downloads" />
         <item android:id="@+id/nav_web_tools" android:icon="@android:drawable/ic_menu_compass"
             android:title="Web dev tools" />
+        <item android:id="@+id/nav_ai_tools" android:icon="@android:drawable/ic_menu_myplaces"
+            android:title="AI tools &amp; agents" />
     </group>
 
     <!-- Page actions -->

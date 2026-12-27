@@ -69,4 +69,11 @@
     <string name="dev_by">তৈরি করেছে SiDi Digital · https://sidi.digital</string>
     <string name="visit_site">sidi.digital দেখুন</string>
     <string name="developer">SiDi Digital</string>
+    <!-- Splash / omnibox / catalogs (2.2) -->
+    <string name="app_name_upper">DESKTOP ULTRA</string>
+    <string name="splash_footer">SiDi Digital · ঢাকা</string>
+    <string name="ai_tools_title">AI টুলস</string>
+    <string name="omnibox_hint">ঠিকানা লিখুন বা সার্চ করুন</string>
+    <string name="omnibox_go">যান</string>
+    <string name="omnibox_hint_footer">সাজেশনে ট্যাপ করুন বা “যান” চাপুন — ইন্টারনাল পেজ desktopultra:// দিয়ে শুরু</string>
 </resources>

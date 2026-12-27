@@ -1,4 +1,4 @@
-# 🖥️ Desktop Ultra 2.1
+# 🖥️ Desktop Ultra 2.2
 
 **Android-এর জন্য ডেস্কটপ-ক্লাস ব্রাউজার** — সাথে WordPress ডেভেলপমেন্টের সব টুল।
 তৈরি করেছে **[SiDi Digital](https://sidi.digital)**।
@@ -12,7 +12,7 @@
 | কী | লিংক |
 |---|------|
 | **সরাসরি APK (সবসময় নতুন)** | **[⬇ DesktopUltra-latest.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-latest.apk)** |
-| ভার্সন-পিন করা (2.1.0) | [DesktopUltra-2.1.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-2.1.0.apk) |
+| ভার্সন-পিন করা (2.2.0) | [DesktopUltra-2.2.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-2.2.0.apk) |
 | রিলিজ পেজ (ভেরিফিকেশন সহ) | https://github.com/asecredit/Desktop-Ultra/releases/latest |
 
 **ইনস্টল করার নিয়ম**
@@ -24,11 +24,25 @@
 4. অ্যাপ খুললেই **New Tab** পেজ আসবে — উপরের অ্যাড্রেস বারে সাইটের ঠিকানা লিখুন বা সার্চ করুন।
 
 > ⚠️ আগের **1.2.0** ভার্সন ইনস্টল করা থাকলে একবার আনইনস্টল করে নিন (সাইনিং কি বদলেছে)।
-> **2.0.0 বা 2.1.0** — সব একই কি-তে সাইন হয়, তাই এরপর সরাসরি ইনস্টল/আপডেট হবে।
+> **2.0.0 / 2.1.0 / 2.2.0** — সব একই কি-তে সাইন হয়, তাই এরপর সরাসরি ইনস্টল/আপডেট হবে।
 
 ---
 
-## 🆕 2.1-এ নতুন
+## 🆕 2.2-এ নতুন (কীবোর্ড ফিক্স + AI রিসোর্স সেন্টার)
+
+| কী | বিস্তারিত |
+|---|---|
+| **⌨️ কীবোর্ড — এবার পাকাপাকি ফিক্স** | অ্যাড্রেস বারে ট্যাপ করলেই এখন **পুরো স্ক্রিনের omnibox** খোলে — আলাদা উইন্ডো, `stateAlwaysVisible` soft-input mode, তাই কীবোর্ড **নিশ্চিত** খোলে (টুলবারের ভেতরের EditText-এ ফোকাস হারানোর সমস্যা আর নেই) |
+| **omnibox extras** | সাজেশন (history + bookmarks + search), `.com` `https://` `/wp-admin` `localhost:8080` চিপ, `AI tools` চিপ, Go বাটন |
+| **🎨 নতুন লোগো** | হাতে-আঁকা নিয়ন "DU" মনোগ্রাম লোগো — স্প্ল্যাশে স্প্রিং-ইন + হার্টবিট + ঘূর্ণায়মান রিং + breathing halo, New Tab পেজেও একই লোগো |
+| **🔔 loading notification** | ধীর পেজ লোড হলে status bar-এ silent ongoing notification + progressbar; পেজ রেডি হলেই চলে যায় (Settings → `Loading notification: ON/OFF`) |
+| **🗂️ New Tab-এ tab switch** | New Tab পেজে **Open tabs** গ্রিড — এক ট্যাপে অন্য ট্যাবে যাওয়া যায় |
+| **🤖 AI tools & agents (১৯৬টি লিংক, ১৪ ক্যাটাগরি)** | Chat assistants, Coding agents & IDE, Agent frameworks, Automation/no-code agents, Image, Video & avatars, Audio/voice/music, Writing & research, APIs & model hubs, Local models (offline), RAG/vector/memory, MCP & agent tooling, Prompts & learning, WordPress AI |
+| **মোট লাইব্রেরি** | ২৮৫টি লিংক — ৮৯ web-dev + ১৯৬ AI (drawer → Web dev tools / AI tools & agents, সার্চ করা যায়, long-press = bookmark) |
+
+---
+
+## 🆕 2.1-এ নতুন (আগের ধাপ)
 
 | কী | বিস্তারিত |
 |---|---|
@@ -133,6 +147,10 @@ DesktopUltra/
     ├── res/                         # layout, menu, drawable, values(+bn), xml
     └── java/com/desktopultra/app/
         ├── SplashActivity.kt        # অ্যানিমেটেড লোগো স্প্ল্যাশ
+        ├── OmniboxActivity.kt       # কীবোর্ড-নিশ্চিত ঠিকানা/সার্চ স্ক্রিন
+        ├── UrlResolver.kt           # ইনপুট → URL/সার্চ
+        ├── AiTools.kt               # ১৯৬টি AI টুল/এজেন্ট লিংক
+        ├── LoadingNotifier.kt       # status-bar loading notification
         ├── MainActivity.kt          # ব্রাউজার: ট্যাব, omnibox, সাজেশন, শর্টকাট, আপলোড
         ├── DevTools.kt              # ৭০+ ওয়েব-ডেভ লিংকের লাইব্রেরি
         ├── WebToolsActivity.kt      # Web dev tools স্ক্রিন
@@ -162,7 +180,7 @@ DesktopUltra/
 | ফাইল আপলোড কাজ করছে না | drawer → Permissions → Grant all |
 | লোকাল সার্ভার খুলছে না | Settings → **Allow insecure TLS** + `http://10.0.2.2` (emulator) বা LAN IP |
 | ডার্ক মোড সাইট নষ্ট করছে | Settings → Force dark OFF |
-| কীবোর্ড আসছে না | অ্যাড্রেস বারে একবার ট্যাপ করুন (2.1-এ ফিক্স করা); চেষ্টা করে না হলে Settings → Immersive OFF |
+| কীবোর্ড আসছে না | অ্যাড্রেস বারে ট্যাপ করুন → omnibox স্ক্রিনের ইনপুটে কীবোর্ড খুলবে (2.2-এ নিশ্চিত করা) |
 | বুকমার্কগুলো খালি | drawer → Web dev tools → “Add every link to bookmarks” |
 
 ---

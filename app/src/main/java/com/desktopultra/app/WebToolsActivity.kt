@@ -20,15 +20,34 @@ class WebToolsActivity : AppCompatActivity() {
     private lateinit var adapter: ArrayAdapter<String>
     private val rows = mutableListOf<DevTool?>()
     private var query = ""
+    private var kind = CATALOG_WEB
+
+    private val isAi: Boolean get() = kind == CATALOG_AI
+    private val categories: List<Pair<String, List<DevTool>>>
+        get() = if (isAi) AiTools.categories else DevTools.categories
+    private fun catalogCount(): Int = if (isAi) AiTools.count() else DevTools.count()
+    private fun catalogSeed() {
+        if (isAi) AiTools.seedBookmarks() else DevTools.seedBookmarks()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityListBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.listTitle.text = "Web dev tools (" + DevTools.count() + ")"
+        kind = intent?.getStringExtra(EXTRA_CATALOG) ?: CATALOG_WEB
+
+        binding.listTitle.text = if (isAi) {
+            "AI tools & agents (" + catalogCount() + ")"
+        } else {
+            "Web dev tools (" + catalogCount() + ")"
+        }
         binding.listSearch.visibility = View.VISIBLE
-        binding.listSearch.hint = "Search tools and resources"
+        binding.listSearch.hint = if (isAi) {
+            "Search AI tools, agents and models"
+        } else {
+            "Search tools and resources"
+        }
         binding.listClear.visibility = View.VISIBLE
         binding.listClear.text = "Add every link to bookmarks"
 
@@ -58,10 +77,10 @@ class WebToolsActivity : AppCompatActivity() {
         }
 
         binding.listClear.setOnClickListener {
-            DevTools.seedBookmarks()
+            catalogSeed()
             Toast.makeText(
                 this,
-                DevTools.count().toString() + " links added to bookmarks",
+                catalogCount().toString() + " links added to bookmarks",
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -74,7 +93,7 @@ class WebToolsActivity : AppCompatActivity() {
         rows.clear()
         adapter.clear()
 
-        DevTools.categories.forEach { entry ->
+        categories.forEach { entry ->
             val category = entry.first
             val tools = if (q.isEmpty()) {
                 entry.second
@@ -97,5 +116,12 @@ class WebToolsActivity : AppCompatActivity() {
         adapter.notifyDataSetChanged()
         binding.listEmpty.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
         binding.listEmpty.text = "No tool matches this search"
+    }
+
+    companion object {
+        /** Intent extra: which library to show. */
+        const val EXTRA_CATALOG = "catalog"
+        const val CATALOG_WEB = "web"
+        const val CATALOG_AI = "ai"
     }
 }

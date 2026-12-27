@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soft neon halo that breathes behind the logo. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:centerColor="#66566CF5"
+        android:endColor="#00566CF5"
+        android:gradientRadius="60%"
+        android:startColor="#AA7A5CF0"
+        android:type="radial" />
+</shape>
