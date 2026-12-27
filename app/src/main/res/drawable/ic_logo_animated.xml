@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Animated logo: the monitor is drawn in with a trim-path animation, the
+  WordPress arc and the orange dot pulse forever. Used by the splash screen and
+  the drawer header.
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_logo_mark">
+
+    <target
+        android:name="frame"
+        android:animation="@animator/logo_draw_in" />
+
+    <target
+        android:name="stand"
+        android:animation="@animator/logo_draw_in" />
+
+    <target
+        android:name="arc"
+        android:animation="@animator/logo_pulse_stroke" />
+
+    <target
+        android:name="dot"
+        android:animation="@animator/logo_pulse_fill" />
+</animated-vector>

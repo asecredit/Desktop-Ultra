@@ -119,6 +119,11 @@ object Prefs {
         get() = sp.getBoolean(KEY_FIRST_RUN, false)
         set(v) = sp.edit { putBoolean(KEY_FIRST_RUN, v) }
 
+    /** True once the built-in web-dev bookmark library has been seeded. */
+    var devToolsSeeded: Boolean
+        get() = sp.getBoolean(KEY_DEV_SEEDED, false)
+        set(v) = sp.edit { putBoolean(KEY_DEV_SEEDED, v) }
+
     // ---------------------------------------------------------------------------------------
     // App lock PIN — stored as a SHA-256 hash, never in plain text.
     // ---------------------------------------------------------------------------------------
@@ -167,4 +172,5 @@ object Prefs {
     private const val KEY_PIN = "app_pin_hash"
     private const val KEY_PERMS_ASKED = "permissions_asked"
     private const val KEY_FIRST_RUN = "first_run_done"
+    private const val KEY_DEV_SEEDED = "dev_tools_seeded"
 }

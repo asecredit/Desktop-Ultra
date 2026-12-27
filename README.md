@@ -1,4 +1,4 @@
-# 🖥️ Desktop Ultra 2.0
+# 🖥️ Desktop Ultra 2.1
 
 **Android-এর জন্য ডেস্কটপ-ক্লাস ব্রাউজার** — সাথে WordPress ডেভেলপমেন্টের সব টুল।
 তৈরি করেছে **[SiDi Digital](https://sidi.digital)**।
@@ -12,7 +12,7 @@
 | কী | লিংক |
 |---|------|
 | **সরাসরি APK (সবসময় নতুন)** | **[⬇ DesktopUltra-latest.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-latest.apk)** |
-| ভার্সন-পিন করা (2.0.0) | [DesktopUltra-2.0.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-2.0.0.apk) |
+| ভার্সন-পিন করা (2.1.0) | [DesktopUltra-2.1.0.apk](https://github.com/asecredit/Desktop-Ultra/releases/download/apk-latest/DesktopUltra-2.1.0.apk) |
 | রিলিজ পেজ (ভেরিফিকেশন সহ) | https://github.com/asecredit/Desktop-Ultra/releases/latest |
 
 **ইনস্টল করার নিয়ম**
@@ -24,12 +24,25 @@
 4. অ্যাপ খুললেই **New Tab** পেজ আসবে — উপরের অ্যাড্রেস বারে সাইটের ঠিকানা লিখুন বা সার্চ করুন।
 
 > ⚠️ আগের **1.2.0** ভার্সন ইনস্টল করা থাকলে একবার আনইনস্টল করে নিন (সাইনিং কি বদলেছে)।
-> 2.0.0 থেকে সব আপডেট একই কি-তে সাইন হয় — এরপর সরাসরি ইনস্টল/আপডেট হবে।
-> বিল্ডে অ্যাড্রেস বারের ঠিক পাশে থাকা অ্যাপ আইকনে লা-চারার হিসেবেও কাজ করে।
+> **2.0.0 বা 2.1.0** — সব একই কি-তে সাইন হয়, তাই এরপর সরাসরি ইনস্টল/আপডেট হবে।
 
 ---
 
-## ✨ ব্রাউজার ফিচার (2.0)
+## 🆕 2.1-এ নতুন
+
+| কী | বিস্তারিত |
+|---|---|
+| **অ্যানিমেটেড লোগো** | লঞ্চে **অ্যানিমেটেড স্প্ল্যাশ**: নিয়ন মনিটরের ফ্রেম trim-path দিয়ে আঁকা হয়, WordPress আর্ক + কমলা ডট পালস করে, পেছনে ঘুরতে থাকে নেইয়ন হ্যালো |
+| **loading animation** | পেজ লোড হওয়ার সময় অ্যাড্রেস বারের পাশে ছোট লোগো ঘোরে (প্রোগ্রেস বারের সাথে) |
+| **home animation** | New Tab পেজে ঘূর্ণায়মান হ্যালো + পালসিং "DU" গ্লিফ, টাইলগুলো fade-in, gradient নিয়ন থিম |
+| **drawer logo** | drawer হেডারে অ্যানিমেটেড লোগো (ড্রয়ার খুললে পালস করে) |
+| **⌨️ কীবোর্ড ফিক্স** | অ্যাড্রেস বারে ট্যাপ করলেই কীবোর্ড খোলে। আগে ইনপুট দেওয়ার ৩.৫ সেকেন্ড পর immersive mode টুলবার হাইড করে ফেলত → EditText ফোকাস হারিয়ে কীবোর্ড বন্ধ হয়ে যেত। এখন ফোকাস থাকা অবস্থায় টুলবার/কীবোর্ড কখনো হাইড হয় না |
+| **🌐 Web dev tools** | **৭০+ কিউরেটেড লিংক** ৯ ক্যাটাগরিতে (Documentation, WordPress, Frameworks, Playgrounds, Converters, Performance/SEO, Design, Hosting/DevOps, Learning) — drawer → **Web dev tools**, সার্চ করা যায়, long-press = বুকমার্ক |
+| **bookmark seed** | প্রথম রানে ওই সব লিংক অটো বুকমার্ক হয়ে যায় → New Tab-এ দেখা যায় |
+
+---
+
+## ✨ ব্রাউজার ফিচার (2.0 + 2.1)
 
 **নেভিগেশন**
 - **New Tab পেজ** — টপ সাইট (ভিজিট কাউন্ট অনুযায়ী), বুকমার্ক, রিসেন্ট হিস্ট্রি, সার্চ বক্স
@@ -119,7 +132,10 @@ DesktopUltra/
     ├── AndroidManifest.xml          # পারমিশন, FileProvider, সব Activity
     ├── res/                         # layout, menu, drawable, values(+bn), xml
     └── java/com/desktopultra/app/
+        ├── SplashActivity.kt        # অ্যানিমেটেড লোগো স্প্ল্যাশ
         ├── MainActivity.kt          # ব্রাউজার: ট্যাব, omnibox, সাজেশন, শর্টকাট, আপলোড
+        ├── DevTools.kt              # ৭০+ ওয়েব-ডেভ লিংকের লাইব্রেরি
+        ├── WebToolsActivity.kt      # Web dev tools স্ক্রিন
         ├── UltraWebView.kt          # UA প্রিসেট, force-dark, zoom, cookies
         ├── NewTabPage.kt            # New Tab পেজ + JS bridge
         ├── HistoryStore.kt          # হিস্ট্রি + ভিজিট কাউন্ট (টপ সাইট)
@@ -146,6 +162,8 @@ DesktopUltra/
 | ফাইল আপলোড কাজ করছে না | drawer → Permissions → Grant all |
 | লোকাল সার্ভার খুলছে না | Settings → **Allow insecure TLS** + `http://10.0.2.2` (emulator) বা LAN IP |
 | ডার্ক মোড সাইট নষ্ট করছে | Settings → Force dark OFF |
+| কীবোর্ড আসছে না | অ্যাড্রেস বারে একবার ট্যাপ করুন (2.1-এ ফিক্স করা); চেষ্টা করে না হলে Settings → Immersive OFF |
+| বুকমার্কগুলো খালি | drawer → Web dev tools → “Add every link to bookmarks” |
 
 ---
 

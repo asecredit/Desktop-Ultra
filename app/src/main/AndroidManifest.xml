@@ -77,10 +77,10 @@
         android:theme="@style/Theme.DesktopUltra"
         tools:targetApi="34">
 
-        <!-- App lock is the launcher entry point: it forwards straight to
-             MainActivity when the lock is disabled. -->
+        <!-- Animated launch screen: forwards to the lock screen, which in turn
+             forwards straight to MainActivity when the lock is disabled. -->
         <activity
-            android:name=".LockActivity"
+            android:name=".SplashActivity"
             android:exported="true"
             android:theme="@style/Theme.DesktopUltra.Lock">
             <intent-filter>
@@ -88,6 +88,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".LockActivity"
+            android:exported="false"
+            android:theme="@style/Theme.DesktopUltra.Lock" />
 
         <activity
             android:name=".MainActivity"
@@ -117,6 +122,10 @@
 
         <activity
             android:name=".SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".WebToolsActivity"
             android:exported="false" />
 
         <!-- Needed by the camera capture flow of <input type="file" capture>. -->

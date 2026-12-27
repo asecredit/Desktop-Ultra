@@ -1,6 +1,8 @@
 package com.desktopultra.app
 
 import android.Manifest
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -8,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.drawable.AnimatedVectorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -22,6 +25,8 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.LinearInterpolator
+import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
 import android.webkit.GeolocationPermissions
@@ -35,6 +40,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -93,11 +99,21 @@ class MainActivity : AppCompatActivity() {
 
     private val hideRunnable = Runnable { setUiVisible(false) }
 
+    /** Rotates the small logo in the toolbar while a page is loading. */
+    private val spinnerAnim: ObjectAnimator by lazy {
+        ObjectAnimator.ofFloat(binding.loadingLogo, View.ROTATION, 0f, 360f).apply {
+            duration = 900
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = LinearInterpolator()
+        }
+    }
+
     private val REQ_FILE = 9001
     private val REQ_HISTORY = 9002
     private val REQ_BOOKMARKS = 9003
     private val REQ_DOWNLOADS = 9004
     private val REQ_SETTINGS = 9005
+    private val REQ_WEBTOOLS = 9006
     private val REQ_PERM_DOWNLOAD = 1
 
     // -----------------------------------------------------------------------------------------
@@ -116,6 +132,12 @@ class MainActivity : AppCompatActivity() {
         setupTouchToToggle()
 
         CookieManager.getInstance().setAcceptCookie(Prefs.cookies)
+
+        // First run: seed the built-in web-dev bookmark library.
+        if (!Prefs.devToolsSeeded) {
+            Prefs.devToolsSeeded = true
+            DevTools.seedBookmarks()
+        }
 
         restoreSessionOrStart()
 
@@ -184,17 +206,62 @@ class MainActivity : AppCompatActivity() {
         binding.btnMenu.setOnClickListener { binding.drawer.openDrawer(GravityCompat.START) }
         binding.btnBookmark.setOnClickListener { toggleBookmark() }
 
+        binding.urlEdit.setOnClickListener { focusAddressBar() }
         binding.urlEdit.setOnFocusChangeListener { _, hasFocus ->
             if (hasFocus) {
                 val len = binding.urlEdit.text.length
                 if (len > 0) binding.urlEdit.setSelection(0, len)
+                showKeyboard()
             } else {
                 hideSuggestions()
+                hideKeyboard()
             }
         }
         binding.urlEdit.setOnEditorActionListener { _, _, _ ->
             submitOmnibox(binding.urlEdit.text.toString())
             true
+        }
+    }
+
+    /** Tapping the address bar always brings the toolbar and the keyboard in. */
+    private fun focusAddressBar() {
+        setUiVisible(true)
+        binding.urlEdit.requestFocus()
+        val len = binding.urlEdit.text.length
+        if (len > 0) binding.urlEdit.setSelection(0, len)
+        showKeyboard()
+    }
+
+    private fun showKeyboard() {
+        handler.postDelayed({
+            try {
+                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.showSoftInput(binding.urlEdit, InputMethodManager.SHOW_IMPLICIT)
+            } catch (t: Throwable) {
+            }
+        }, 80)
+    }
+
+    private fun hideKeyboard() {
+        try {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.hideSoftInputFromWindow(binding.urlEdit.windowToken, 0)
+        } catch (t: Throwable) {
+        }
+    }
+
+    /** Small rotating logo next to the address bar while a page loads. */
+    private fun setLoading(loading: Boolean) {
+        if (!this::binding.isInitialized) return
+        binding.loadingLogo.visibility = if (loading) View.VISIBLE else View.GONE
+        try {
+            if (loading) {
+                if (!spinnerAnim.isStarted) spinnerAnim.start()
+            } else {
+                spinnerAnim.cancel()
+                binding.loadingLogo.rotation = 0f
+            }
+        } catch (t: Throwable) {
         }
     }
 
@@ -306,6 +373,15 @@ class MainActivity : AppCompatActivity() {
             if (item.itemId < BOOKMARK_BASE) binding.drawer.closeDrawers()
             true
         }
+        // Animated logo in the drawer header.
+        try {
+            val header = binding.navView.getHeaderView(0)
+            val logo = header.findViewById<ImageView>(R.id.nav_logo)
+            val animated = logo?.drawable
+            if (animated is AnimatedVectorDrawable) animated.start()
+        } catch (t: Throwable) {
+        }
+
         binding.drawer.addDrawerListener(object : androidx.drawerlayout.widget.DrawerLayout.DrawerListener {
             override fun onDrawerOpened(drawerView: View) = rebuildBookmarks()
             override fun onDrawerClosed(drawerView: View) {}
@@ -322,6 +398,7 @@ class MainActivity : AppCompatActivity() {
             R.id.nav_bookmarks -> startForResult(BookmarksActivity::class.java, REQ_BOOKMARKS)
             R.id.nav_history -> startForResult(HistoryActivity::class.java, REQ_HISTORY)
             R.id.nav_downloads -> startForResult(DownloadsActivity::class.java, REQ_DOWNLOADS)
+            R.id.nav_web_tools -> startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS)
 
             R.id.nav_find -> showFindBar()
             R.id.nav_reader -> readerMode()
@@ -500,6 +577,7 @@ class MainActivity : AppCompatActivity() {
             Constants.HISTORY_URL -> startForResult(HistoryActivity::class.java, REQ_HISTORY)
             Constants.DOWNLOADS_URL -> startForResult(DownloadsActivity::class.java, REQ_DOWNLOADS)
             Constants.SETTINGS_URL -> startForResult(SettingsActivity::class.java, REQ_SETTINGS)
+            Constants.WEBTOOLS_URL -> startForResult(WebToolsActivity::class.java, REQ_WEBTOOLS)
             Constants.NEW_TAB_URL -> activeTab()?.let { loadNewTabPage(it) }
         }
     }
@@ -964,6 +1042,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setUiVisible(visible: Boolean) {
+        // While the address bar has focus the toolbar must stay on screen,
+        // otherwise the EditText loses focus and the keyboard disappears.
+        if (!visible && this::binding.isInitialized && binding.urlEdit.hasFocus()) return
         uiVisible = visible
         binding.topBar.visibility = if (visible) View.VISIBLE else View.GONE
         binding.tabStrip.visibility = if (visible) View.VISIBLE else View.GONE
@@ -976,6 +1057,7 @@ class MainActivity : AppCompatActivity() {
     private fun scheduleHide() {
         handler.removeCallbacks(hideRunnable)
         if (binding.findBar.visibility == View.VISIBLE) return
+        if (binding.urlEdit.hasFocus()) return
         if (Prefs.immersive) handler.postDelayed(hideRunnable, Prefs.autoHideDelayMs)
     }
 
@@ -1018,7 +1100,8 @@ class MainActivity : AppCompatActivity() {
             super.onPageStarted(view, url, favicon)
             binding.progressBar.visibility = View.VISIBLE
             binding.swipeRefresh.isRefreshing = true
-            if (view == activeWebView()) setAddressText(url)
+            setLoading(true)
+            if (view == activeWebView() && !url.isNullOrBlank()) setAddressText(url)
         }
 
         override fun onPageFinished(view: WebView?, url: String?) {
@@ -1026,6 +1109,7 @@ class MainActivity : AppCompatActivity() {
             view?.evaluateJavascript(Constants.CONSOLE_INJECT, null)
             binding.progressBar.visibility = View.GONE
             binding.swipeRefresh.isRefreshing = false
+            setLoading(false)
 
             val tab = tabs.find { it.webView == view } ?: return
             if (url.isNullOrBlank() || url.startsWith("about:") || url.startsWith("data:")) {
@@ -1087,6 +1171,7 @@ class MainActivity : AppCompatActivity() {
             if (request?.isForMainFrame == true) {
                 binding.progressBar.visibility = View.GONE
                 binding.swipeRefresh.isRefreshing = false
+                setLoading(false)
             }
         }
     }
@@ -1134,7 +1219,10 @@ class MainActivity : AppCompatActivity() {
         override fun onProgressChanged(view: WebView?, newProgress: Int) {
             if (view == activeWebView()) {
                 binding.progressBar.progress = newProgress
-                if (newProgress >= 100) binding.progressBar.visibility = View.GONE
+                if (newProgress >= 100) {
+                    binding.progressBar.visibility = View.GONE
+                    setLoading(false)
+                }
             }
         }
 
@@ -1286,7 +1374,7 @@ class MainActivity : AppCompatActivity() {
                 uploadCallback = null
                 cameraUri = null
             }
-            REQ_HISTORY, REQ_BOOKMARKS, REQ_DOWNLOADS -> {
+            REQ_HISTORY, REQ_BOOKMARKS, REQ_DOWNLOADS, REQ_WEBTOOLS -> {
                 val url = data?.getStringExtra("open_url")
                 if (resultCode == android.app.Activity.RESULT_OK && !url.isNullOrBlank()) navigateActive(url)
             }

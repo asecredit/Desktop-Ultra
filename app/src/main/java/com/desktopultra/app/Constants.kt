@@ -17,6 +17,7 @@ object Constants {
     const val HISTORY_URL = "desktopultra://history"
     const val DOWNLOADS_URL = "desktopultra://downloads"
     const val SETTINGS_URL = "desktopultra://settings"
+    const val WEBTOOLS_URL = "desktopultra://webtools"
 
     /** Desktop Chrome UA — no "Android" / "Mobile" tokens. */
     const val DESKTOP_UA =

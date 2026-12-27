@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two neon arcs with gaps: rotates visibly as a loading spinner. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M60,10 A50,50 0 0 1 103.3,85"
+        android:strokeColor="#4F8CFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M16.7,85 A50,50 0 0 1 60,10"
+        android:strokeColor="#9B5CFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+</vector>

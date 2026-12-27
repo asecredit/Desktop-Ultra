@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop Ultra logo mark: neon monitor + WordPress arc + orange dot. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:name="frame"
+        android:fillColor="#00000000"
+        android:pathData="M18,26 L90,26 L90,72 L18,72 Z"
+        android:strokeColor="#4F8CFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+
+    <path
+        android:name="stand"
+        android:fillColor="#00000000"
+        android:pathData="M46,72 L44,84 L64,84 L62,72 M36,90 L72,90"
+        android:strokeColor="#38E1D0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4" />
+
+    <path
+        android:name="arc"
+        android:fillColor="#00000000"
+        android:pathData="M34,62 A20,20 0 0 1 74,62"
+        android:strokeColor="#9B5CFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+
+    <path
+        android:name="dot"
+        android:fillColor="#FF7A00"
+        android:pathData="M54,38 a6,6 0 1 0 0.1,0 z" />
+</vector>

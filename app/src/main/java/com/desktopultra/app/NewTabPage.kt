@@ -1,8 +1,9 @@
 package com.desktopultra.app
 
 /**
- * The built-in "New Tab" page: search box, speed dial of the most visited sites,
- * recent history and one-tap shortcuts to the browser's own screens.
+ * The built-in "New Tab" page: an animated logo, a search box, speed dial of the
+ * most visited sites, bookmarks, recent history and one-tap shortcuts to the
+ * browser's own screens (including the web-dev tool library).
  *
  * It is a plain HTML string rendered inside the tab's WebView, so opening a new
  * tab is instant — no network, no extra Activity.
@@ -15,7 +16,7 @@ object NewTabPage {
         }
         val top = HistoryStore.topSites(8)
         val recent = HistoryStore.recent(6)
-        val bookmarks = BookmarkStore.all().take(6)
+        val bookmarks = BookmarkStore.all().take(8)
         val blocked = AdBlocker.blockedCount()
 
         val sb = StringBuilder()
@@ -26,8 +27,12 @@ object NewTabPage {
         sb.append(CSS)
         sb.append("</style></head><body>")
 
-        // search
+        // --- animated logo ---
+        sb.append("<div class=\"mark\"><div class=\"halo\"></div>")
+        sb.append("<div class=\"glyph\">DU</div></div>")
         sb.append("<div class=\"logo\">Desktop <span>Ultra</span></div>")
+
+        // --- search ---
         sb.append("<form class=\"search\" onsubmit=\"return dq()\">")
         sb.append("<input id=\"q\" type=\"text\" autocomplete=\"off\" placeholder=\"Search ")
         sb.append(esc(engine.first))
@@ -35,32 +40,34 @@ object NewTabPage {
         sb.append("<button type=\"submit\">&#9906;</button></form>")
         sb.append("<div class=\"hint\">").append(esc(engine.first))
         sb.append(" · ").append(if (Prefs.adBlock) "Ad-block ON" else "Ad-block OFF")
-        if (blocked > 0) sb.append(" · ").append(blocked).append(" requests blocked")
-        sb.append("</div>")
+        if (blocked > 0) sb.append(" · ").append(blocked).append(" blocked")
+        sb.append(" · ").append(Prefs.textZoom).append("% zoom</div>")
 
-        // quick actions
+        // --- quick actions ---
         sb.append("<div class=\"row actions\">")
+        sb.append(action("Web dev tools", Constants.WEBTOOLS_URL))
         sb.append(action("Bookmarks", Constants.BOOKMARKS_URL))
         sb.append(action("History", Constants.HISTORY_URL))
         sb.append(action("Downloads", Constants.DOWNLOADS_URL))
         sb.append(action("Settings", Constants.SETTINGS_URL))
         sb.append("</div>")
 
-        // speed dial
+        // --- speed dial ---
         if (top.isNotEmpty()) {
             sb.append("<div class=\"title\">Top sites</div><div class=\"row grid\">")
-            top.forEach { sb.append(tile(it.title, it.url, true)) }
+            top.forEachIndexed { i, entry -> sb.append(tile(entry.title, entry.url, i)) }
             sb.append("</div>")
         }
 
-        // bookmarks row
+        // --- bookmarks ---
         if (bookmarks.isNotEmpty()) {
-            sb.append("<div class=\"title\">Bookmarks</div><div class=\"row grid\">")
-            bookmarks.forEach { sb.append(tile(it.title, it.url, false)) }
+            sb.append("<div class=\"title\">Bookmarks · ").append(BookmarkStore.all().size)
+            sb.append(" saved</div><div class=\"row grid\">")
+            bookmarks.forEachIndexed { i, b -> sb.append(tile(b.title, b.url, i)) }
             sb.append("</div>")
         }
 
-        // recent history
+        // --- recent history ---
         if (recent.isNotEmpty()) {
             sb.append("<div class=\"title\">Recent</div><ul class=\"list\">")
             recent.forEach {
@@ -72,7 +79,7 @@ object NewTabPage {
             sb.append("</ul>")
         }
 
-        sb.append("<div class=\"foot\">Desktop Ultra · built by SiDi Digital</div>")
+        sb.append("<div class=\"foot\">Desktop Ultra 2.1 · SiDi Digital</div>")
         sb.append("<script>")
         sb.append("function dq(){var v=document.getElementById('q').value.trim();")
         sb.append("if(!v)return false;DU.query(v);return false;}")
@@ -82,13 +89,15 @@ object NewTabPage {
     }
 
     private fun action(label: String, target: String): String =
-        "<button class=\"action\" onclick=\"go('" + esc(target) + "')\">" + esc(label) + "</button>"
+        "<button class=\"action\" data-u=\"" + esc(target) + "\" " +
+                "onclick=\"go(this.dataset.u)\">" + esc(label) + "</button>"
 
-    private fun tile(title: String, url: String, big: Boolean): String {
+    private fun tile(title: String, url: String, index: Int): String {
         val host = HistoryStore.hostOf(url) ?: url
         val letter = host.take(1).uppercase()
-        val cls = if (big) "tile" else "tile small"
-        return "<div class=\"$cls\" onclick=\"go('" + esc(url) + "')\">" +
+        val delay = index * 45
+        return "<div class=\"tile\" style=\"animation-delay:" + delay + "ms\" " +
+                "data-u=\"" + esc(url) + "\" onclick=\"go(this.dataset.u)\">" +
                 "<div class=\"badge\">" + esc(letter) + "</div>" +
                 "<div class=\"tname\">" + esc(title.ifBlank { host }) + "</div>" +
                 "<div class=\"thost\">" + esc(host) + "</div></div>"
@@ -106,32 +115,55 @@ object NewTabPage {
     private const val CSS = """
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;padding:28px 18px 40px;background:#0d1117;color:#e6edf3;
- font-family:-apple-system,Roboto,'Segoe UI',sans-serif}
-.logo{font-size:26px;font-weight:700;letter-spacing:.5px;text-align:center;margin:6px 0 18px}
-.logo span{color:#4f8cff}
+body{margin:0;padding:26px 18px 40px;background:radial-gradient(120% 60% at 50% 0%,#141c2b 0%,#0d1117 55%);
+ color:#e6edf3;font-family:-apple-system,Roboto,'Segoe UI',sans-serif}
+
+/* --- animated logo --- */
+.mark{width:96px;height:96px;margin:6px auto 14px;position:relative;display:flex;
+ align-items:center;justify-content:center}
+.halo{position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from 0deg,#4f8cff,#9b5cff,#38e1d0,#4f8cff);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);
+ mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);
+ animation:spin 7s linear infinite;opacity:.85}
+.glyph{width:60px;height:60px;border-radius:18px;color:#fff;font-weight:800;font-size:21px;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,#4f8cff,#9b5cff);
+ box-shadow:0 8px 26px rgba(79,140,255,.45);animation:beat 2.8s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.logo{font-size:25px;font-weight:700;letter-spacing:.6px;text-align:center;margin:0 0 18px;
+ animation:fadein .7s ease both}
+.logo span{background:linear-gradient(90deg,#4f8cff,#9b5cff);-webkit-background-clip:text;
+ background-clip:text;color:transparent}
+
 .search{display:flex;max-width:640px;margin:0 auto;background:#161b22;border:1px solid #26303d;
- border-radius:999px;padding:6px 8px 6px 18px;align-items:center}
+ border-radius:999px;padding:6px 8px 6px 18px;align-items:center;animation:fadein .7s .1s ease both}
 .search input{flex:1;background:transparent;border:0;outline:0;color:#e6edf3;font-size:15px;padding:10px 0}
-.search button{background:#4f8cff;border:0;color:#fff;width:38px;height:38px;border-radius:999px;
- font-size:17px;cursor:pointer}
+.search button{background:linear-gradient(140deg,#4f8cff,#9b5cff);border:0;color:#fff;width:38px;
+ height:38px;border-radius:999px;font-size:17px;cursor:pointer}
 .hint{text-align:center;color:#8b949e;font-size:12px;margin:10px 0 22px}
+
 .row{display:flex;gap:10px;max-width:640px;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
 .action{flex:1 1 40%;min-width:120px;padding:12px 10px;border-radius:12px;border:1px solid #26303d;
- background:#161b22;color:#e6edf3;font-size:13px;cursor:pointer}
-.action:active{background:#1f2733}
+ background:#161b22;color:#e6edf3;font-size:13px;cursor:pointer;
+ transition:transform .15s ease,background .15s ease;animation:fadein .5s ease both}
+.action:active{transform:scale(.97);background:#1f2733}
+
 .title{max-width:640px;margin:22px auto 10px;color:#8b949e;font-size:12px;letter-spacing:1.4px;
  text-transform:uppercase}
 .grid{justify-content:flex-start}
 .tile{width:96px;padding:12px 8px;border-radius:14px;background:#161b22;border:1px solid #26303d;
- text-align:center;cursor:pointer}
-.tile.small{width:104px}
-.tile:active{background:#1f2733}
+ text-align:center;cursor:pointer;animation:fadein .55s ease both}
+.tile:active{transform:scale(.96);background:#1f2733}
 .badge{width:38px;height:38px;line-height:38px;margin:0 auto 8px;border-radius:12px;
  background:linear-gradient(140deg,#4f8cff,#9b5cff);color:#fff;font-weight:700;font-size:17px}
 .tname{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thost{font-size:10px;color:#8b949e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.list{list-style:none;margin:0 auto;padding:0;max-width:640px}
+
+.list{list-style:none;margin:0 auto;padding:0;max-width:640px;animation:fadein .7s .2s ease both}
 .list li{border-bottom:1px solid #1d2430}
 .list a{display:block;padding:11px 4px;text-decoration:none;color:#e6edf3}
 .list b{display:block;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;

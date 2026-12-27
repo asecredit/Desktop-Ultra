@@ -43,6 +43,7 @@
     <string name="no_matches">এই পেজে কিছু পাওয়া যায়নি</string>
     <string name="matches_found">%1$dটি মিল পাওয়া গেছে</string>
 
+    <string name="splash_tagline">ওয়েব ডেভেলপারদের জন্য ডেস্কটপ-ক্লাস ব্রাউজার</string>
     <string name="settings">সেটিংস</string>
     <string name="search">খুঁজুন</string>
     <string name="nothing_here">এখনো কিছু নেই</string>
