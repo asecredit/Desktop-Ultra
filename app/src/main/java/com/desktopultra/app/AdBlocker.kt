@@ -14,13 +14,10 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 object AdBlocker {
 
-    private val hosts: HashSet<String> = HashSet(SEED.size * 2)
-
     private val blocked = AtomicInteger(0)
 
-    init {
-        SEED.forEach { hosts.add(it.lowercase()) }
-    }
+    /** Lower-cased host set; built lazily so declaration order can not bite. */
+    private val hosts: Set<String> by lazy { SEED.map { it.lowercase() }.toHashSet() }
 
     /** Total number of requests blocked in this process. */
     fun blockedCount(): Int = blocked.get()
